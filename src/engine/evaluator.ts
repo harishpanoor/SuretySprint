@@ -110,10 +110,25 @@ export function normalizeMathString(str: string): string {
   // Strip enclosing $ or $$ if user pasted LaTeX
   s = s.replace(/^\$+|\$+$/g, '').trim();
 
+  // Normalize Unicode superscripts: ² -> ^2, ³ -> ^3
+  s = s.replace(/²/g, '^2').replace(/³/g, '^3');
+
   // Common units and currency symbols to strip
   s = s.replace(/₹|Rs\.?|INR/gi, '');
   s = s.replace(/[°%]/g, '');
-  s = s.replace(/\b(cm\^2|cm\^3|sq\.?\s*cm|cubic\s*cm|sq\s*units|units\^2|units|cm|m\^2|m\^3|sq\.?\s*m|m|km|km\/h|km\/hr|degrees?)\b/gi, '');
+
+  // Remove leading variable names or phrases like "x = ", "CI = ", "A = ", "Area = ", "Area of triangle = ", "ans = "
+  s = s.replace(/^(?:area\s*(?:of\s*(?:triangle|parallelogram|polygon|quadrilateral|circle|\w+))?|volume|perimeter|circumference|ans|answer|ci|si|principal|p|r|n|t|x|y|z)\s*=\s*/gi, '');
+
+  // Units attached to numbers (with or without space), e.g. "42cm^2", "42 cm^2", "42sq.cm", "10cm", "15m"
+  s = s.replace(/(?<=\d|\))\s*(?:sq\.?\s*cm|cm\^2|sq\.?\s*m|m\^2|sq\.?\s*mm|mm\^2|sq\.?\s*km|km\^2|sq\.?\s*units?|units\^2)\b/gi, '');
+  s = s.replace(/(?<=\d|\))\s*(?:cu\.?\s*cm|cm\^3|cubic\s*cm|cu\.?\s*m|m\^3|cubic\s*m|litres?|liters?)\b/gi, '');
+  s = s.replace(/(?<=\d|\))\s*(?:km\/h|km\/hr|kmph|m\/s|degrees?|deg|years?|yrs?\.?|yr\.?|months?|days?|hours?|hrs?\.?|mins?|minutes?|seconds?|secs?)\b/gi, '');
+  s = s.replace(/(?<=\d|\))\s*(?:cm|mm|km|units?|rupees?|paise)\b/gi, '');
+  // Standalone 'm' (meters) attached to digits or followed by space/end:
+  s = s.replace(/(?<=\d)\s*m(?=\s*$|[^\w^])/gi, '');
+  // Loose standalone unit phrases
+  s = s.replace(/\b(?:sq\.?\s*cm|cubic\s*cm|sq\s*units|degrees?)\b/gi, '');
 
   // Strip thousands separator commas like in 1,250 or 12,500 (not followed by a space)
   while (/(\d),(\d{3})(?=\D|$)/.test(s)) {
@@ -375,6 +390,24 @@ export function evaluateAnswer(
         // continue
       }
     }
+  }
+
+  // 8. Robust numerical prefix/unit extraction fallback
+  try {
+    const expVal = Number(math.evaluate(normExp));
+    if (!isNaN(expVal)) {
+      const userNumMatch = normUser.match(/^([+-]?\d+(?:\.\d+)?)/);
+      if (userNumMatch) {
+        const extractedUserVal = Number(userNumMatch[1]);
+        const tol = options.tolerance ?? 0.01;
+        if (!isNaN(extractedUserVal) && Math.abs(extractedUserVal - expVal) <= tol) {
+          result.isCorrect = true;
+          return result;
+        }
+      }
+    }
+  } catch {
+    // continue
   }
 
   return result;

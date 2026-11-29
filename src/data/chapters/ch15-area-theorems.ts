@@ -28,7 +28,15 @@ export function generateAreaTheoremsQuestion(seed?: number): Question {
       marks: 2,
       prompt,
       expectedAnswer,
-      acceptableAnswers: [`${expectedAnswer}`, `${expectedAnswer} cm^2`, `${expectedAnswer} sq cm`],
+      acceptableAnswers: [
+        `${expectedAnswer}`,
+        `${expectedAnswer} cm^2`,
+        `${expectedAnswer}cm^2`,
+        `${expectedAnswer} cm²`,
+        `${expectedAnswer}cm²`,
+        `${expectedAnswer} sq cm`,
+        `${expectedAnswer} sq.cm`,
+      ],
       hintLadder: {
         hint1Concept: 'A triangle and a parallelogram on the same base and between the same parallels have areas in the ratio $1 : 2$.',
         hint2Formula: '$\\text{Area}(\\triangle ABE) = \\frac{1}{2} \\times \\text{Area}(\\parallel ABCD)$.',
@@ -67,7 +75,15 @@ export function generateAreaTheoremsQuestion(seed?: number): Question {
       marks: 2,
       prompt,
       expectedAnswer: `${halfArea}`,
-      acceptableAnswers: [`${halfArea}`, `${halfArea} cm^2`, `${halfArea} sq cm`],
+      acceptableAnswers: [
+        `${halfArea}`,
+        `${halfArea} cm^2`,
+        `${halfArea}cm^2`,
+        `${halfArea} cm²`,
+        `${halfArea}cm²`,
+        `${halfArea} sq cm`,
+        `${halfArea} sq.cm`,
+      ],
       diagramSvgId: 'TriangleDiagram',
       hintLadder: {
         hint1Concept: 'A median divides a triangle into two triangles of equal area.',
@@ -221,6 +237,7 @@ export const curatedQuestionsCh15: Question[] = [
     title: 'Triangles Formed by Intersection of Diagonals in Trapezium',
     prompt: 'In a trapezium $ABCD$ with $AB \\parallel DC$, the diagonals $AC$ and $BD$ intersect at point $O$. If the area of $\\triangle AOD$ is $18\\text{ cm}^2$, find the **area of $\\triangle BOC$** (in $\\text{cm}^2$).',
     expectedAnswer: '18',
+    acceptableAnswers: ['18', '18 cm^2', '18cm^2', '18 cm²', '18cm²', '18 sq cm', '18 sq.cm'],
     hintLadder: {
       hint1Concept: 'Triangles $ADC$ and $BDC$ stand on the same base $DC$ and between parallels $AB \\parallel DC$.',
       hint2Formula: '$\\text{Area}(\\triangle ADC) = \\text{Area}(\\triangle BDC)$.',
@@ -251,6 +268,7 @@ export const curatedQuestionsCh15: Question[] = [
         partLabel: '(i)',
         prompt: 'Area of triangle GBC (cm²):',
         expectedAnswer: '24',
+        acceptableAnswers: ['24', '24 cm^2', '24cm^2', '24 cm²', '24cm²', '24 sq cm', '24 sq.cm'],
         marks: 2,
       },
       {
@@ -258,6 +276,7 @@ export const curatedQuestionsCh15: Question[] = [
         partLabel: '(ii)',
         prompt: 'Area of triangle GBD (cm²):',
         expectedAnswer: '12',
+        acceptableAnswers: ['12', '12 cm^2', '12cm^2', '12 cm²', '12cm²', '12 sq cm', '12 sq.cm'],
         marks: 2,
       },
     ],
@@ -285,6 +304,7 @@ export const curatedQuestionsCh15: Question[] = [
     title: 'Area of Parallelograms Between Parallels',
     prompt: 'Parallelogram $ABCD$ and rectangle $ABEF$ are on the same base $AB = 10\\text{ cm}$ and between the same parallels $AB$ and $FC$. If the breadth of the rectangle is $BE = 6\\text{ cm}$, find the area of parallelogram $ABCD$ (in $\\text{cm}^2$).',
     expectedAnswer: '60',
+    acceptableAnswers: ['60', '60 cm^2', '60cm^2', '60 cm²', '60cm²', '60 sq cm', '60 sq.cm'],
     hintLadder: {
       hint1Concept: 'A rectangle is a special parallelogram.',
       hint2Formula: 'Parallelograms on the same base and between the same parallels are equal in area.',
