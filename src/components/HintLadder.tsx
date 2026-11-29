@@ -149,8 +149,24 @@ export const HintLadder: React.FC<HintLadderProps> = ({
             </span>
           </div>
 
+          {/* Solution / Construction Diagrams (if present) */}
+          {solution.diagramImageUrls && solution.diagramImageUrls.length > 0 && (
+            <div className="space-y-2 pt-1">
+              {solution.diagramImageUrls.map((imgUrl, dIdx) => (
+                <div key={dIdx} className="p-2 bg-white rounded-xl border border-emerald-200 flex justify-center">
+                  <img
+                    src={imgUrl}
+                    alt={`Worked solution diagram ${dIdx + 1}`}
+                    className="max-h-64 w-auto object-contain rounded-lg"
+                    loading="lazy"
+                  />
+                </div>
+              ))}
+            </div>
+          )}
+
           {/* Steps with Mark Tags */}
-          <div className="space-y-3">
+          <div className="space-y-2.5">
             {solution.steps.map((step, idx) => (
               <div key={idx} className="flex items-start justify-between gap-3 text-sm">
                 <div className="flex items-start gap-2 flex-1">

@@ -59,25 +59,32 @@ const CHAPTER_LOADERS: Record<number, () => Promise<{ default: unknown }>> = {
   25: () => import('./ch25.json'),
 };
 
-function enrichHintsFromChapterSyllabus(questions: Question[], chapterId: number): Question[] {
+function ensureQuestionHints(questions: Question[], chapterId: number): Question[] {
   const meta = CHAPTER_METADATA[chapterId];
   if (!meta?.formulaSheet) return questions;
 
   const { keyRules, formulas, examTips } = meta.formulaSheet;
-  const ruleLine = keyRules[0] || `Apply the fundamental concept of ${meta.name}.`;
-  const formulaLine = formulas[0]
-    ? `${formulas[0].title}: $${formulas[0].latex}$${formulas[1] ? ` | ${formulas[1].title}: $${formulas[1].latex}$` : ''}`
+  const fallbackRule = keyRules[0] || `Apply the fundamental concept of ${meta.name}.`;
+  const fallbackFormula = formulas[0]
+    ? `${formulas[0].title}: $${formulas[0].latex}$`
     : `Refer to the ${meta.shortName} Formula Sheet for exact identities.`;
-  const tipLine = examTips[0] || 'Check signs, units, and simplification carefully before submitting.';
+  const fallbackTip = examTips[0] || 'Check signs, units, and simplification carefully before submitting.';
 
-  return questions.map((q) => ({
-    ...q,
-    hintLadder: {
-      hint1Concept: `${q.exerciseName ? `[${q.exerciseName}] ` : ''}${ruleLine}`,
-      hint2Formula: formulaLine,
-      hint3Step: tipLine,
-    },
-  }));
+  return questions.map((q) => {
+    const h = q.hintLadder;
+    const isGenericBoilerplate = !h || /^Review the core definitions and rules for /i.test(h.hint1Concept || '');
+    if (!isGenericBoilerplate && h.hint1Concept && h.hint2Formula && h.hint3Step) {
+      return q;
+    }
+    return {
+      ...q,
+      hintLadder: {
+        hint1Concept: h?.hint1Concept && !isGenericBoilerplate ? h.hint1Concept : fallbackRule,
+        hint2Formula: h?.hint2Formula && !isGenericBoilerplate ? h.hint2Formula : fallbackFormula,
+        hint3Step: h?.hint3Step && !isGenericBoilerplate ? h.hint3Step : fallbackTip,
+      },
+    };
+  });
 }
 
 /**
@@ -91,5 +98,5 @@ export async function loadPracticeQuestions(chapterId: number): Promise<Question
   }
   const mod = await loader();
   const raw = mod.default as Question[];
-  return enrichHintsFromChapterSyllabus(raw, chapterId);
+  return ensureQuestionHints(raw, chapterId);
 }

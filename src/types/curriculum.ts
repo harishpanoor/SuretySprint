@@ -51,6 +51,7 @@ export interface WorkedSolution {
   steps: SolutionStep[];
   finalAnswer: string;
   commonMistake?: string; // "Common Mistake to Avoid"
+  diagramImageUrls?: string[]; // Bundled solution/construction diagrams
 }
 
 export interface Question {

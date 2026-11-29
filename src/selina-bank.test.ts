@@ -40,8 +40,17 @@ describe('Selina Practice Bank Comprehensive Verification (All 25 Chapters)', ()
         // No raw HTML tag leakage
         expect(q.prompt).not.toMatch(/<(?:span|div|p|table|tr|td|th|sup|sub|ol|li|img|picture)\b/i);
 
-        // Balanced unescaped $ delimiters across prompt & enriched hints
-        for (const str of [q.prompt, q.hintLadder.hint1Concept, q.hintLadder.hint2Formula, q.hintLadder.hint3Step]) {
+        // Balanced unescaped $ delimiters across prompt, enriched hints, AND full solution steps
+        const textsToCheck = [
+          q.prompt,
+          q.hintLadder.hint1Concept,
+          q.hintLadder.hint2Formula,
+          q.hintLadder.hint3Step,
+          q.solution.finalAnswer,
+          ...q.solution.steps.map((s) => s.step),
+        ];
+        expect(q.solution.steps.length).toBeGreaterThanOrEqual(1);
+        for (const str of textsToCheck) {
           const dollars = str.match(/(?<!\\)\$/g) || [];
           expect(dollars.length % 2).toBe(0);
           for (const m of str.matchAll(/\$[^$\n]+?\$/g)) {

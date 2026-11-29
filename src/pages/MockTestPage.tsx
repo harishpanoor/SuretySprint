@@ -1,6 +1,11 @@
 import React, { useState, useEffect, useRef } from 'react';
 import confetti from 'canvas-confetti';
 import { CHAPTER_MODULES, getAllChapters } from '../data/chapters';
+import {
+  buildChapterMockQuestions,
+  buildCustomMockQuestions,
+  buildFullIcseMockQuestions,
+} from '../data/exam/mockBuilder';
 import { evaluateAnswer } from '../engine/evaluator';
 import { Storage } from '../engine/storage';
 import { Question, MockTestResult } from '../types/curriculum';
@@ -68,127 +73,21 @@ export const MockTestPage: React.FC<MockTestPageProps> = ({ onBack, onSelectChap
     };
   }, [isTestActive, isTestSubmitted]);
 
-  // Start Test Generator — strictly uses Unseen Exam Bank + Fresh Procedural Generators (zero overlap with Selina Practice Mode)
+  // Start Test Generator — strictly uses Unseen Exam Bank + Multi-Template Exam Generators (zero overlap with Selina Practice Mode, zero repeats)
   const handleStartTest = () => {
     let questions: Question[] = [];
     let duration = 30 * 60; // 30 mins
     const baseSeed = Date.now();
 
     if (mode === 'chapter') {
-      const mod = CHAPTER_MODULES[selectedChapterId];
-      // Combine unseen non-textbook exam questions + fresh procedurally generated similar questions = 10 questions
-      const unseenExamPool = [...mod.curatedQuestions].slice(0, 4).map((q, idx) => ({
-        ...q,
-        id: `exam_ch${selectedChapterId}_${baseSeed}_${idx}_${q.id}`,
-      }));
-      questions.push(...unseenExamPool);
-      const genCount = 10 - questions.length;
-      for (let i = 0; i < genCount; i++) {
-        questions.push({
-          ...mod.generator(baseSeed + i * 97 + 13),
-          id: `exam_gen_ch${selectedChapterId}_${baseSeed}_${i}`,
-        });
-      }
+      questions = buildChapterMockQuestions(selectedChapterId, baseSeed);
       duration = 30 * 60; // 30 min
     } else if (mode === 'custom') {
-      // Pick 2 unseen exam questions + 2 fresh generated variations per selected chapter
-      selectedMultiChapterIds.forEach((chId, chIdx) => {
-        const mod = CHAPTER_MODULES[chId];
-        if (mod) {
-          questions.push(
-            ...mod.curatedQuestions.slice(0, 2).map((q, idx) => ({
-              ...q,
-              id: `exam_cust_ch${chId}_${baseSeed}_${idx}_${q.id}`,
-            }))
-          );
-          questions.push({
-            ...mod.generator(baseSeed + chIdx * 131 + 7),
-            id: `exam_cust_gen1_ch${chId}_${baseSeed}`,
-          });
-          questions.push({
-            ...mod.generator(baseSeed + chIdx * 211 + 29),
-            id: `exam_cust_gen2_ch${chId}_${baseSeed}`,
-          });
-        }
-      });
+      questions = buildCustomMockQuestions(selectedMultiChapterIds, baseSeed);
       duration = Math.max(15, questions.length * 3) * 60;
     } else {
-      // Full ICSE Class 9 Mock Test: Exact 80 Marks, 3 Hours (180 mins)
-      // SECTION A (40 marks compulsory):
-      // Question 1: 16 unseen MCQs (1 mark each = 16 marks) sampled across the 8 Units
-      const secAChs = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 16, 17, 21];
-      secAChs.forEach((chId, idx) => {
-        const mod = CHAPTER_MODULES[chId];
-        questions.push({
-          ...mod.curatedQuestions[0],
-          marks: 1,
-          id: `secA_mcq_${chId}_${baseSeed}`,
-          section: 'A',
-          questionLabel: `Q1(${idx + 1})`,
-        } as any);
-      });
-
-      // Question 2 (Exact 12 marks compulsory: 3 questions x 4m each, mixing unseen & freshly generated)
-      const q2Items: Question[] = [
-        { ...CHAPTER_MODULES[2].generator(baseSeed + 101), marks: 4 },
-        { ...CHAPTER_MODULES[5].curatedQuestions[4], marks: 4 },
-        { ...CHAPTER_MODULES[12].generator(baseSeed + 203), marks: 4 },
-      ];
-      q2Items.forEach((q, idx) => {
-        questions.push({
-          ...q,
-          id: `secA_q2_${idx + 1}_${baseSeed}`,
-          section: 'A',
-          questionLabel: `Q2(${['i', 'ii', 'iii'][idx]})`,
-        } as any);
-      });
-
-      // Question 3 (Exact 12 marks compulsory: 3 questions x 4m each)
-      const q3Items: Question[] = [
-        { ...CHAPTER_MODULES[3].generator(baseSeed + 307), marks: 4 },
-        { ...CHAPTER_MODULES[8].generator(baseSeed + 409), marks: 4 },
-        { ...CHAPTER_MODULES[18].curatedQuestions[3], marks: 4 },
-      ];
-      q3Items.forEach((q, idx) => {
-        questions.push({
-          ...q,
-          id: `secA_q3_${idx + 1}_${baseSeed}`,
-          section: 'A',
-          questionLabel: `Q3(${['i', 'ii', 'iii'][idx]})`,
-        } as any);
-      });
-      // Total Section A = 16 + 12 + 12 = exact 40 marks!
-
-      // SECTION B (Exact 40 marks - Attempt any 4 out of 7 groups, each exact 10 marks = [3m, 3m, 4m]):
-      const secBDefs: Array<{ group: number; items: Array<{ ch: number; idx?: number; genOffset?: number; marks: number }> }> = [
-        { group: 4, items: [{ ch: 1, idx: 4, marks: 3 }, { ch: 1, genOffset: 501, marks: 3 }, { ch: 4, genOffset: 502, marks: 4 }] },
-        { group: 5, items: [{ ch: 6, idx: 4, marks: 3 }, { ch: 7, genOffset: 601, marks: 3 }, { ch: 8, idx: 4, marks: 4 }] },
-        { group: 6, items: [{ ch: 9, idx: 2, marks: 3 }, { ch: 10, idx: 3, marks: 3 }, { ch: 11, idx: 3, marks: 4 }] },
-        { group: 7, items: [{ ch: 12, idx: 3, marks: 3 }, { ch: 13, genOffset: 701, marks: 3 }, { ch: 16, idx: 4, marks: 4 }] },
-        { group: 8, items: [{ ch: 17, idx: 3, marks: 3 }, { ch: 18, genOffset: 801, marks: 3 }, { ch: 18, idx: 4, marks: 4 }] },
-        { group: 9, items: [{ ch: 19, idx: 4, marks: 3 }, { ch: 20, genOffset: 901, marks: 3 }, { ch: 20, idx: 4, marks: 4 }] },
-        { group: 10, items: [{ ch: 21, idx: 3, marks: 3 }, { ch: 22, genOffset: 1001, marks: 3 }, { ch: 25, idx: 4, marks: 4 }] },
-      ];
-
-      secBDefs.forEach(({ group, items }) => {
-        items.forEach((it, subIdx) => {
-          const mod = CHAPTER_MODULES[it.ch];
-          const rawQ =
-            it.genOffset !== undefined
-              ? mod.generator(baseSeed + it.genOffset)
-              : mod.curatedQuestions[it.idx ?? 0] || mod.curatedQuestions[0];
-          questions.push({
-            ...rawQ,
-            marks: it.marks,
-            id: `secB_g${group}_${subIdx}_${baseSeed}`,
-            section: 'B',
-            groupNumber: group,
-            questionLabel: `Q${group}(${['i', 'ii', 'iii'][subIdx] || subIdx + 1})`,
-          } as any);
-        });
-      });
-
-      duration = 180 * 60; // 3 hours
+      questions = buildFullIcseMockQuestions(baseSeed);
+      duration = 180 * 60; // Exact 3 hours (80 marks)
     }
 
     setTestQuestions(questions);

@@ -80,17 +80,20 @@ export const CHAPTER_METADATA: Record<number, Omit<Chapter, 'formulaSheet'> & { 
     formulaSheet: {
       keyRules: [
         'A rational number can be expressed as $p/q$ where $p, q \\in \\mathbb{Z}$ and $q \\neq 0$.',
+        'A rational number $\\frac{p}{q}$ (in lowest terms) has a terminating decimal expansion iff denominator $q = 2^m \\times 5^n$ ($m, n \\ge 0$).',
         'An irrational number has a non-terminating, non-recurring decimal expansion.',
+        'Rational number between $a$ and $b$: $\\frac{a+b}{2}$; irrational number between positive rationals $a, b$ (when $ab$ is not a square): $\\sqrt{ab}$.',
         'Conjugate of $(a + \\sqrt{b})$ is $(a - \\sqrt{b})$, and $(a + \\sqrt{b})(a - \\sqrt{b}) = a^2 - b$.',
         'Conjugate of $(\\sqrt{a} + \\sqrt{b})$ is $(\\sqrt{a} - \\sqrt{b})$, yielding $(\\sqrt{a})^2 - (\\sqrt{b})^2 = a - b$.'
       ],
       formulas: [
         { title: 'Conjugate Rationalisation', latex: '\\frac{1}{\\sqrt{a} \\pm \\sqrt{b}} = \\frac{\\sqrt{a} \\mp \\sqrt{b}}{a - b}', description: 'Multiply numerator and denominator by conjugate surd.' },
-        { title: 'Surd Multiplication', latex: '\\sqrt{a} \\times \\sqrt{b} = \\sqrt{ab}', description: 'Valid for non-negative real numbers $a, b$.' },
-        { title: 'Finding a and b', latex: '\\frac{\\sqrt{x}+p}{\\sqrt{x}-p} = a + b\\sqrt{x}', description: 'Equate rational parts and irrational parts independently.' }
+        { title: 'Surd Expansion Squares', latex: '(\\sqrt{a} \\pm \\sqrt{b})^2 = a + b \\pm 2\\sqrt{ab}', description: 'Quick expansion identity for binomial surds.' },
+        { title: 'Surd Multiplication & Division', latex: '\\sqrt{a} \\times \\sqrt{b} = \\sqrt{ab}, \\quad \\frac{\\sqrt{a}}{\\sqrt{b}} = \\sqrt{\\frac{a}{b}}', description: 'Valid for non-negative real numbers $a, b$ ($b > 0$).' },
+        { title: 'Finding Rational Parts a and b', latex: '\\frac{\\sqrt{x}+p}{\\sqrt{x}-p} = a + b\\sqrt{x}', description: 'Rationalise LHS first, then equate rational and irrational parts independently.' }
       ],
       examTips: [
-        'Always fully simplify the radical (e.g. write $\\sqrt{75}$ as $5\\sqrt{3}$).',
+        'Always fully simplify the radical (e.g. write $\\sqrt{75}$ as $5\\sqrt{3}$) and check $2^m \\times 5^n$ after reducing to lowest form.',
         'In irrationality proofs, assume $p/q$ in lowest terms and show both $p$ and $q$ share a common factor.'
       ]
     }
@@ -108,14 +111,14 @@ export const CHAPTER_METADATA: Record<number, Omit<Chapter, 'formulaSheet'> & { 
       keyRules: [
         'Without formula: For Year 1, $I_1 = \\frac{P_1 \\times R \\times 1}{100}$, $A_1 = P_1 + I_1$.',
         'Principal for Year 2 is $P_2 = A_1$, giving $I_2 = \\frac{P_2 \\times R \\times 1}{100}$.',
-        'Total Compound Interest $CI = I_1 + I_2 + \\dots + I_n = A_n - P_1$.',
-        'Simple Interest remains constant each year, whereas CI increases each year because interest earns interest.',
-        'For Year 1, when compounding annually, $CI_1 = SI_1$. The difference emerges from Year 2 onwards.'
+        'Successive varying rates $r_1\\%, r_2\\%$: Compute $A_1 = P_1 + I_1$ using $r_1$, then compute Year 2 interest on $P_2 = A_1$ using $r_2$.',
+        'Fractional time (e.g. $2\\frac{1}{2}$ years): Compute amounts year-by-year for $2$ full years, then add simple interest for the remaining $\\frac{1}{2}$ year on $A_2$.',
+        'Total Compound Interest $CI = I_1 + I_2 + \\dots + I_n = A_n - P_1$. For Year 1 compounded annually, $CI_1 = SI_1$.'
       ],
       formulas: [
         { title: 'Interest for Year 1', latex: 'I_1 = \\frac{P_1 \\times R_1 \\times 1}{100}', description: 'Interest calculated on original principal.' },
-        { title: 'Principal for Year 2', latex: 'P_2 = P_1 + I_1', description: 'Accumulated amount at end of year 1.' },
-        { title: 'Total CI by Summation', latex: 'CI = I_1 + I_2 + \\dots + I_n', description: 'Sum of interest earned across each successive year.' }
+        { title: 'Principal for Successive Year', latex: 'P_{k+1} = P_k + I_k', description: 'Accumulated amount becomes principal for the next conversion period.' },
+        { title: 'Total CI by Summation', latex: 'CI = I_1 + I_2 + \\dots + I_n = A_n - P_1', description: 'Sum of interest earned across each successive period.' }
       ],
       examTips: [
         'In year-by-year problems, clearly label each year: "For Year 1: P = ..., I = ..., A = ...".',
@@ -136,18 +139,21 @@ export const CHAPTER_METADATA: Record<number, Omit<Chapter, 'formulaSheet'> & { 
       keyRules: [
         'Annual Compounding: $A = P\\left(1 + \\frac{r}{100}\\right)^n$, where $CI = A - P$.',
         'Half-Yearly Compounding: Rate is halved ($r/2$) and time periods are doubled ($2n$): $A = P\\left(1 + \\frac{r}{200}\\right)^{2n}$.',
+        'Successive Varying Rates ($r_1\\%, r_2\\%, \\dots$): $A = P\\left(1 + \\frac{r_1}{100}\\right)\\left(1 + \\frac{r_2}{100}\\right)\\cdots$.',
+        'Fractional Years ($n$ years and fraction $\\frac{a}{b}$): $A = P\\left(1 + \\frac{r}{100}\\right)^n \\left(1 + \\frac{(a/b)r}{100}\\right)$.',
         'Difference between CI and SI for 2 years: $\\Delta = P\\left(\\frac{r}{100}\\right)^2$.',
         'Population Growth: $V = P\\left(1 + \\frac{r}{100}\\right)^n$; Depreciation: $V = P\\left(1 - \\frac{r}{100}\\right)^n$.'
       ],
       formulas: [
-        { title: 'Compound Amount Formula', latex: 'A = P\\left(1 + \\frac{r}{100}\\right)^n', description: 'Annual compounding for $n$ years at rate $r$\\%.' },
+        { title: 'Compound Amount Formula', latex: 'A = P\\left(1 + \\frac{r}{100}\\right)^n', description: 'Annual compounding for $n$ years at rate $r\\%$.' },
         { title: 'Half-Yearly Amount', latex: 'A = P\\left(1 + \\frac{r}{200}\\right)^{2n}', description: 'Compounded semi-annually (6 months).' },
-        { title: 'Two-Year CI - SI Difference', latex: 'CI - SI = P\\left(\\frac{r}{100}\\right)^2', description: 'Direct formula for 2 years at rate $r$\\%.' },
-        { title: 'Depreciation Formula', latex: 'V = P\\left(1 - \\frac{r}{100}\\right)^n', description: 'Reduction in value of machinery, vehicles, etc.' }
+        { title: 'Successive Varying Rates', latex: 'A = P\\left(1 + \\frac{r_1}{100}\\right)\\left(1 + \\frac{r_2}{100}\\right)\\left(1 + \\frac{r_3}{100}\\right)', description: 'Different annual interest rates across consecutive years.' },
+        { title: 'Two-Year CI - SI Difference', latex: 'CI - SI = P\\left(\\frac{r}{100}\\right)^2', description: 'Direct formula for 2 years at rate $r\\%$.' },
+        { title: 'Growth & Depreciation Formula', latex: 'V = P\\left(1 \\pm \\frac{r}{100}\\right)^n', description: 'Use $+$ for growth/appreciation and $-$ for depreciation.' }
       ],
       examTips: [
         'Read whether compounding is yearly or half-yearly before choosing the power and rate.',
-        'In depreciation problems, ensure you subtract the fraction: $(1 - r/100)$.'
+        'The shortcut $P(r/100)^2$ ONLY works for 2 years annual compounding; for 3 years compute $CI - SI$ explicitly.'
       ]
     }
   },
@@ -164,16 +170,19 @@ export const CHAPTER_METADATA: Record<number, Omit<Chapter, 'formulaSheet'> & { 
       keyRules: [
         '$(a+b)^2 = a^2 + 2ab + b^2$ and $(a-b)^2 = a^2 - 2ab + b^2$.',
         '$(a+b)^2 + (a-b)^2 = 2(a^2 + b^2)$ and $(a+b)^2 - (a-b)^2 = 4ab$.',
-        '$(x + 1/x)^2 = x^2 + \\frac{1}{x^2} + 2 \\implies x^2 + \\frac{1}{x^2} = (x + 1/x)^2 - 2$.',
-        '$(a+b+c)^2 = a^2 + b^2 + c^2 + 2(ab + bc + ca)$.'
+        '$(x \\pm 1/x)^2 = x^2 + \\frac{1}{x^2} \\pm 2 \\implies x^2 + \\frac{1}{x^2} = (x + 1/x)^2 - 2 = (x - 1/x)^2 + 2$.',
+        '$(a+b+c)^2 = a^2 + b^2 + c^2 + 2(ab + bc + ca)$.',
+        'Special Cubic Identity: If $a + b + c = 0$, then $a^3 + b^3 + c^3 = 3abc$.'
       ],
       formulas: [
-        { title: 'Cubes of Binomials', latex: '(a \\pm b)^3 = a^3 \\pm b^3 \\pm 3ab(a \\pm b)', description: 'Useful for evaluating $x^3 \\pm 1/x^3$.' },
-        { title: 'Reciprocal Cubes', latex: 'x^3 + \\frac{1}{x^3} = \\left(x + \\frac{1}{x}\\right)^3 - 3\\left(x + \\frac{1}{x}\\right)', description: 'Direct substitution formula.' },
+        { title: 'Squares of Binomials', latex: '(a \\pm b)^2 = a^2 \\pm 2ab + b^2', description: 'And product of sum and difference: $(a+b)(a-b) = a^2 - b^2$.' },
+        { title: 'Cubes of Binomials', latex: '(a \\pm b)^3 = a^3 \\pm b^3 \\pm 3ab(a \\pm b)', description: 'Useful for evaluating $a^3 \\pm b^3$ and $x^3 \\pm 1/x^3$.' },
+        { title: 'Reciprocal Squares & Cubes', latex: 'x^2 + \\frac{1}{x^2} = \\left(x \\mp \\frac{1}{x}\\right)^2 \\pm 2, \\quad x^3 \\pm \\frac{1}{x^3} = \\left(x \\pm \\frac{1}{x}\\right)^3 \\mp 3\\left(x \\pm \\frac{1}{x}\\right)', description: 'Watch signs carefully when switching between $+$ and $-$.' },
+        { title: 'Product of Binomials', latex: '(x+a)(x+b) = x^2 + (a+b)x + ab', description: 'Three-factor expansion: $(x+a)(x+b)(x+c) = x^3 + (a+b+c)x^2 + (ab+bc+ca)x + abc$.' },
         { title: 'Trinomial Expansion', latex: '(a+b+c)^2 = a^2+b^2+c^2 + 2(ab+bc+ca)', description: 'Remember all cross-product signs.' }
       ],
       examTips: [
-        'When $x - 1/x$ is given, watch out for the $+2$ sign when finding $x^2 + 1/x^2$.',
+        'When $x - 1/x$ is given, add $+2$ (NOT $-2$) to find $x^2 + 1/x^2$.',
         'Check terms carefully before squaring trinomials with negative signs like $(a - b + c)^2$.'
       ]
     }
@@ -189,18 +198,19 @@ export const CHAPTER_METADATA: Record<number, Omit<Chapter, 'formulaSheet'> & { 
     hasProceduralGenerator: true,
     formulaSheet: {
       keyRules: [
-        'Always check for highest common factor (HCF) first before applying identities.',
-        'Difference of squares: $a^2 - b^2 = (a - b)(a + b)$.',
-        'Splitting middle term: For $ax^2 + bx + c$, find two numbers whose product is $ac$ and sum is $b$.',
+        'Always check for highest common factor (HCF) first before applying any identity.',
+        'Factoring by grouping: Rearrange terms in pairs so each pair yields a common binomial factor.',
+        'Difference of squares: $a^2 - b^2 = (a - b)(a + b)$ and perfect squares $a^2 \\pm 2ab + b^2 = (a \\pm b)^2$.',
+        'Splitting middle term: For $ax^2 + bx + c$, find $p, q$ such that $p \\times q = ac$ and $p + q = b$.',
         'Sum and difference of cubes: $a^3 + b^3 = (a+b)(a^2 - ab + b^2)$ and $a^3 - b^3 = (a-b)(a^2 + ab + b^2)$.'
       ],
       formulas: [
-        { title: 'Sum of Cubes', latex: 'a^3 + b^3 = (a + b)(a^2 - ab + b^2)', description: 'Note the negative middle term $-ab$.' },
-        { title: 'Difference of Cubes', latex: 'a^3 - b^3 = (a - b)(a^2 + ab + b^2)', description: 'Note the positive middle term $+ab$.' },
-        { title: 'Difference of Two Squares', latex: 'a^2 - b^2 = (a - b)(a + b)', description: 'Can be applied iteratively e.g. $x^4 - 16$.' }
+        { title: 'Difference of Two Squares', latex: 'a^2 - b^2 = (a - b)(a + b)', description: 'Apply iteratively when even powers remain, e.g. $x^4 - 16 = (x^2+4)(x-2)(x+2)$.' },
+        { title: 'Sum & Difference of Cubes', latex: 'a^3 \\pm b^3 = (a \\pm b)(a^2 \\mp ab + b^2)', description: 'Middle product term takes the opposite sign of $(a \\pm b)$.' },
+        { title: 'Splitting the Middle Term', latex: 'ax^2 + bx + c = ax^2 + px + qx + c', description: 'Choose integers $p, q$ such that $pq = ac$ and $p + q = b$.' }
       ],
       examTips: [
-        'Check if an expression can be factored further (e.g. $x^4 - 1 = (x^2+1)(x-1)(x+1)$).',
+        'Check if any binomial factor can be factorised further (e.g. $x^4 - 1 = (x^2+1)(x-1)(x+1)$).',
         'In $a^3 - b^3$, students commonly write $(a-b)(a^2 - ab + b^2)$ by mistake; the second factor has $+ab$.'
       ]
     }
@@ -222,8 +232,8 @@ export const CHAPTER_METADATA: Record<number, Omit<Chapter, 'formulaSheet'> & { 
         'Two-digit number: Let tens digit be $x$, units digit be $y$. Original number is $10x + y$; reversed is $10y + x$.'
       ],
       formulas: [
-        { title: 'Cross-Multiplication Formula', latex: '\\frac{x}{b_1 c_2 - b_2 c_1} = \\frac{-y}{a_1 c_2 - a_2 c_1} = \\frac{1}{a_1 b_2 - a_2 b_1}', description: 'Standard form $a_i x + b_i y + c_i = 0$.' },
-        { title: 'Upstream / Downstream Speed', latex: '\\text{Speed Downstream} = u + v, \\quad \\text{Speed Upstream} = u - v', description: '$u$ = speed in still water, $v$ = stream speed.' }
+        { title: 'Cross-Multiplication Formula', latex: '\\frac{x}{b_1 c_2 - b_2 c_1} = \\frac{y}{c_1 a_2 - c_2 a_1} = \\frac{1}{a_1 b_2 - a_2 b_1}', description: 'Rewrite equations in standard form $a_1 x + b_1 y + c_1 = 0$ and $a_2 x + b_2 y + c_2 = 0$ first.' },
+        { title: 'Upstream / Downstream Speed', latex: '\\text{Speed Downstream} = u + v, \\quad \\text{Speed Upstream} = u - v', description: '$u$ = boat speed in still water, $v$ = stream speed; $\\text{Time} = \\frac{\\text{Distance}}{\\text{Speed}}$.' }
       ],
       examTips: [
         'Always write statements clearly in word problems (e.g. "Let the present age of father be $x$ years").',
@@ -250,8 +260,10 @@ export const CHAPTER_METADATA: Record<number, Omit<Chapter, 'formulaSheet'> & { 
         'Exponential equation rule: If $a^x = a^y$ and $a \\neq 0, 1, -1$, then $x = y$.'
       ],
       formulas: [
+        { title: 'Multiplication & Division Laws', latex: 'a^m \\times a^n = a^{m+n}, \\quad \\frac{a^m}{a^n} = a^{m-n}, \\quad (a^m)^n = a^{mn}', description: 'Core index simplification identities ($a \\neq 0$).' },
+        { title: 'Negative & Fractional Indices', latex: 'a^{-n} = \\frac{1}{a^n}, \\quad \\left(\\frac{a}{b}\\right)^{-n} = \\left(\\frac{b}{a}\\right)^n, \\quad a^{m/n} = \\sqrt[n]{a^m}', description: 'Invert fractional base to make negative exponents positive.' },
         { title: 'Power Distribution', latex: '(ab)^n = a^n b^n, \\quad \\left(\\frac{a}{b}\\right)^n = \\frac{a^n}{b^n}', description: 'Distributes over products and quotients.' },
-        { title: 'Solving Equations with Common Base', latex: 'a^{f(x)} = a^{g(x)} \\implies f(x) = g(x)', description: 'Express both sides in powers of a prime base.' }
+        { title: 'Solving Equations with Common Base', latex: 'a^{f(x)} = a^{g(x)} \\implies f(x) = g(x)', description: 'Express both sides in powers of a prime base ($a \\neq 0, \\pm 1$).' }
       ],
       examTips: [
         'Be careful with negative signs: $(-3)^2 = 9$, but $-3^2 = -9$.',
@@ -277,6 +289,9 @@ export const CHAPTER_METADATA: Record<number, Omit<Chapter, 'formulaSheet'> & { 
         'Special Values: $\\log_a a = 1$ and $\\log_a 1 = 0$.'
       ],
       formulas: [
+        { title: 'Exponential ↔ Logarithmic Form', latex: 'a^x = N \\iff \\log_a N = x', description: 'Valid for $a > 0, a \\neq 1, N > 0$.' },
+        { title: 'Product & Quotient Laws', latex: '\\log_a(mn) = \\log_a m + \\log_a n, \\quad \\log_a\\left(\\frac{m}{n}\\right) = \\log_a m - \\log_a n', description: 'Expands products to sums and quotients to differences (base $\\log$ with omitted subscript means base $10$).' },
+        { title: 'Power Law & Core Values', latex: '\\log_a(m^p) = p\\log_a m, \\quad \\log_a a = 1, \\quad \\log_a 1 = 0', description: 'Powers come down in front as multipliers.' },
         { title: 'Base Change Theorem', latex: '\\log_b a = \\frac{\\log_c a}{\\log_c b}', description: 'Allows conversion to common base 10.' },
         { title: 'Reciprocal Base Identity', latex: '\\log_b a = \\frac{1}{\\log_a b}', description: 'Frequently tested in ICSE simplify questions.' }
       ],
@@ -303,6 +318,7 @@ export const CHAPTER_METADATA: Record<number, Omit<Chapter, 'formulaSheet'> & { 
         'Always list corresponding vertices in identical order: $\\triangle ABC \\cong \\triangle DEF$.'
       ],
       formulas: [
+        { title: 'CPCTC Property', latex: '\\triangle ABC \\cong \\triangle DEF \\implies AB=DE,\\ BC=EF,\\ \\angle A=\\angle D', description: 'Corresponding parts match the exact vertex order.' },
         { title: 'Angle Sum of Triangle', latex: '\\angle A + \\angle B + \\angle C = 180^\\circ', description: 'Fundamental theorem of Euclidean triangles.' },
         { title: 'Exterior Angle Theorem', latex: '\\angle \\text{ext} = \\angle 1 + \\angle 2', description: 'Exterior angle equals sum of two opposite interior angles.' }
       ],
@@ -357,8 +373,8 @@ export const CHAPTER_METADATA: Record<number, Omit<Chapter, 'formulaSheet'> & { 
       ],
       formulas: [
         { title: 'Mid-Point Length Relation', latex: 'DE = \\frac{1}{2}BC \\text{ and } DE \\parallel BC', description: 'When $D$ and $E$ are mid-points of $AB$ and $AC$.' },
-        { title: 'Converse Mid-Point Theorem', latex: 'AE = EC \\iff AD = DB \\text{ and } DE \\parallel BC', description: 'Line through mid-point parallel to another side bisects third side.' },
-        { title: 'Equal-Intercept Theorem Ratio', latex: '\\frac{AB}{BC} = \\frac{PQ}{QR} = 1', description: 'Transversals cut by equidistant parallel lines.' }
+        { title: 'Converse Mid-Point Theorem', latex: 'AD = DB \\text{ and } DE \\parallel BC \\implies AE = EC', description: 'Line drawn through mid-point parallel to another side bisects the third side.' },
+        { title: 'Equal-Intercept Theorem', latex: 'l \\parallel m \\parallel n \\text{ and } AB = BC \\implies PQ = QR', description: 'Parallel lines cutting equal intercepts on one transversal cut equal intercepts on any transversal.' }
       ],
       examTips: [
         'Identify whether you are using the Mid-point theorem directly or its Converse before starting.',
@@ -383,7 +399,8 @@ export const CHAPTER_METADATA: Record<number, Omit<Chapter, 'formulaSheet'> & { 
       ],
       formulas: [
         { title: 'Right Triangle Relation', latex: 'a^2 + b^2 = c^2', description: 'Where $c$ is the hypotenuse opposite $90^\\circ$.' },
-        { title: 'Diagonal of a Rectangle', latex: 'd = \\sqrt{l^2 + b^2}', description: 'Forms two congruent right triangles.' }
+        { title: 'Altitude of Equilateral Triangle', latex: 'h = \\frac{\\sqrt{3}}{2}a \\quad (4h^2 = 3a^2)', description: 'Frequently tested identity proof in ICSE Ch 12.' },
+        { title: 'Diagonal of a Rectangle & Square', latex: 'd_{\\text{rect}} = \\sqrt{l^2 + b^2}, \\quad d_{\\text{sq}} = a\\sqrt{2}', description: 'Diagonals divide rectangle/square into right triangles.' }
       ],
       examTips: [
         'Clearly specify which right triangle you are applying the theorem to in multi-triangle figures.',
@@ -411,7 +428,8 @@ export const CHAPTER_METADATA: Record<number, Omit<Chapter, 'formulaSheet'> & { 
       ],
       formulas: [
         { title: 'Polygon Interior Angle Sum', latex: 'S_i = (n - 2) \\times 180^\\circ', description: 'Each interior angle of regular polygon is $\\frac{(n-2) \\times 180^\\circ}{n}$.' },
-        { title: 'Exterior Angle of Regular Polygon', latex: 'E = \\frac{360^\\circ}{n}', description: 'Interior + Exterior = $180^\\circ$.' }
+        { title: 'Exterior Angle & Side Count', latex: 'E = \\frac{360^\\circ}{n}, \\quad n = \\frac{360^\\circ}{E}', description: 'Interior + Exterior = $180^\\circ$ at every vertex.' },
+        { title: 'Diagonals of n-gon', latex: 'D = \\frac{n(n - 3)}{2}', description: 'Number of diagonals in an $n$-sided convex polygon.' }
       ],
       examTips: [
         'Remember that a rhombus has perpendicular diagonals that bisect each other.',
@@ -460,12 +478,13 @@ export const CHAPTER_METADATA: Record<number, Omit<Chapter, 'formulaSheet'> & { 
         'Triangles on the same base and between the same parallels are equal in area.',
         'The area of a triangle is half the area of a parallelogram on the same base and between the same parallels.',
         'A median of a triangle divides it into two triangles of equal area.',
-        'Triangles with equal areas on the same base lie between the same parallels.'
+        'Triangles sharing a common vertex and having collinear bases have areas proportional to their base lengths.',
+        'Triangles with equal areas on the same base (and same side) lie between the same parallels.'
       ],
       formulas: [
         { title: 'Parallelograms on Same Base', latex: '\\text{Area}(\\parallel ABCD) = \\text{Area}(\\parallel ABFE)', description: 'Same base $AB$ and between parallels $AB \\parallel DC$.' },
-        { title: 'Triangle and Parallelogram Relation', latex: '\\text{Area}(\\triangle PAB) = \\frac{1}{2} \\text{Area}(\\parallel ABCD)', description: 'Base $AB$ and height equal.' },
-        { title: 'Median Area Bisection', latex: '\\text{Area}(\\triangle ABD) = \\text{Area}(\\triangle ACD)', description: 'Where $AD$ is the median to side $BC$.' }
+        { title: 'Triangle and Parallelogram Relation', latex: '\\text{Area}(\\triangle PAB) = \\frac{1}{2} \\text{Area}(\\parallel ABCD)', description: 'Base $AB$ and equal altitude between same parallels.' },
+        { title: 'Median & Base-Ratio Theorem', latex: '\\frac{\\text{Area}(\\triangle ABD)}{\\text{Area}(\\triangle ACD)} = \\frac{BD}{DC}', description: 'Common vertex $A$ on base line $BDC$; when $AD$ is median ($BD=DC$), areas are equal.' }
       ],
       examTips: [
         'Identify the common base and the pair of parallel lines first before quoting the area theorem.',
@@ -484,14 +503,16 @@ export const CHAPTER_METADATA: Record<number, Omit<Chapter, 'formulaSheet'> & { 
     hasProceduralGenerator: true,
     formulaSheet: {
       keyRules: [
-        'The perpendicular drawn from the centre of a circle to a chord bisects the chord.',
-        'Converse: The line joining the centre of a circle to the mid-point of a chord is perpendicular to the chord.',
+        'The perpendicular drawn from the centre of a circle to a chord bisects the chord (and converse).',
         'Equal chords of a circle are equidistant from the centre, and chords equidistant from centre are equal in length.',
-        'In a right triangle formed by radius $r$, distance from centre $d$, and half-chord $c/2$: $r^2 = d^2 + (c/2)^2$.'
+        'Of any two unequal chords, the longer chord is closer to the centre.',
+        'Equal arcs subtend equal chords and equal angles at the centre (and converse).',
+        'There is one and only one circle passing through three given non-collinear points.'
       ],
       formulas: [
-        { title: 'Radius, Distance & Chord Relation', latex: 'r^2 = d^2 + \\left(\\frac{c}{2}\\right)^2', description: 'Crucial for all chord calculations.' },
-        { title: 'Parallel Chords on Opposite Sides', latex: '\\text{Distance} = d_1 + d_2', description: 'If on the same side, $\\text{Distance} = |d_1 - d_2|$.' }
+        { title: 'Radius, Distance & Chord Relation', latex: 'r^2 = d^2 + \\left(\\frac{c}{2}\\right)^2', description: 'Crucial right-triangle relation for all chord calculations.' },
+        { title: 'Equal Arcs & Chords', latex: '\\widehat{AB} = \\widehat{CD} \\iff AB = CD \\iff \\angle AOB = \\angle COD', description: 'In the same or congruent circles (centre $O$).' },
+        { title: 'Parallel Chords on Opposite / Same Sides', latex: '\\text{Dist}_{\\text{opp}} = d_1 + d_2, \\quad \\text{Dist}_{\\text{same}} = |d_1 - d_2|', description: 'Perpendicular distance between two parallel chords.' }
       ],
       examTips: [
         'Always read carefully whether parallel chords are on the same side of the centre or on opposite sides.',
@@ -518,8 +539,9 @@ export const CHAPTER_METADATA: Record<number, Omit<Chapter, 'formulaSheet'> & { 
         'Frequency Polygon: Formed by joining the mid-points of the tops of histogram rectangles, closed by joining to mid-points of adjacent zero-frequency classes.'
       ],
       formulas: [
-        { title: 'Class Mark (Mid-Value)', latex: 'x_i = \\frac{\\text{Lower Limit} + \\text{Upper Limit}}{2}', description: 'Represents the centre of each class.' },
-        { title: 'Class Width', latex: 'h = \\text{Upper Boundary} - \\text{Lower Boundary}', description: 'Uniform interval size.' }
+        { title: 'Class Mark (Mid-Value)', latex: 'x_i = \\frac{\\text{Lower Limit} + \\text{Upper Limit}}{2}', description: 'Represents the centre of each class interval.' },
+        { title: 'Discontinuous Boundary Adjustment', latex: 'd = \\frac{\\text{Lower}_2 - \\text{Upper}_1}{2}, \\quad \\text{True Limits} = [L - d,\\ U + d]', description: 'Convert inclusive limits (e.g. $10-19, 20-29$) into continuous boundaries before plotting a histogram.' },
+        { title: 'Class Width (Size)', latex: 'h = \\text{Upper Boundary} - \\text{Lower Boundary}', description: 'Difference between consecutive class marks equals true class size.' }
       ],
       examTips: [
         'When drawing Histograms from discontinuous classes, always convert to continuous true class boundaries first.',
@@ -545,9 +567,10 @@ export const CHAPTER_METADATA: Record<number, Omit<Chapter, 'formulaSheet'> & { 
         'Median for even $n$: average of $\\left(\\frac{n}{2}\\right)^{\\text{th}}$ and $\\left(\\frac{n}{2}+1\\right)^{\\text{th}}$ observations after sorting.'
       ],
       formulas: [
-        { title: 'Raw Mean', latex: '\\bar{x} = \\frac{\\sum x_i}{n}', description: 'Sum of all observations divided by count.' },
-        { title: 'Grouped Table Mean', latex: '\\bar{x} = \\frac{\\sum f_i x_i}{\\sum f_i}', description: 'Direct method for frequency table.' },
-        { title: 'Median for Even n', latex: '\\text{Median} = \\frac{1}{2}\\left[\\left(\\frac{n}{2}\\right)^{\\text{th}} + \\left(\\frac{n}{2}+1\\right)^{\\text{th}}\\right]', description: 'Data must be arranged in ascending order.' }
+        { title: 'Raw & Combined Mean', latex: '\\bar{x} = \\frac{\\sum x_i}{n}, \\quad \\bar{x}_{\\text{comb}} = \\frac{n_1\\bar{x}_1 + n_2\\bar{x}_2}{n_1 + n_2}', description: 'Sum of all observations divided by total count.' },
+        { title: 'Grouped Table Mean', latex: '\\bar{x} = \\frac{\\sum f_i x_i}{\\sum f_i}', description: 'Direct method for discrete frequency tables.' },
+        { title: 'Median for Odd n', latex: '\\text{Median} = \\left(\\frac{n + 1}{2}\\right)^{\\text{th}}\\text{ observation}', description: 'Data must be arranged in ascending order first.' },
+        { title: 'Median for Even n', latex: '\\text{Median} = \\frac{1}{2}\\left[\\left(\\frac{n}{2}\\right)^{\\text{th}} + \\left(\\frac{n}{2}+1\\right)^{\\text{th}}\\right]', description: 'Mean of the two central terms after sorting.' }
       ],
       examTips: [
         'Always arrange observations in ascending order before finding median!',
@@ -562,21 +585,22 @@ export const CHAPTER_METADATA: Record<number, Omit<Chapter, 'formulaSheet'> & { 
     name: 'Area and Perimeter of Plane Figures',
     shortName: 'Area & Perimeter',
     unitName: 'Mensuration',
-    description: 'Perimeter and area of triangles (Herons formula), quadrilaterals, circles, semi-circles, circular rings and composite plane figures.',
+    description: "Perimeter and area of triangles (Heron's formula), quadrilaterals, circles, semi-circles, circular rings and composite plane figures.",
     hasProceduralGenerator: true,
     formulaSheet: {
       keyRules: [
-        'Herons Formula: Area $= \\sqrt{s(s-a)(s-b)(s-c)}$ where semi-perimeter $s = \\frac{a+b+c}{2}$.',
+        "Heron's Formula: Area $= \\sqrt{s(s-a)(s-b)(s-c)}$ where semi-perimeter $s = \\frac{a+b+c}{2}$.",
         'Area of equilateral triangle: $\\frac{\\sqrt{3}}{4} a^2$ and altitude $h = \\frac{\\sqrt{3}}{2} a$.',
         'Area of trapezium: $\\frac{1}{2} (a + b) \\times h$.',
         'Area of rhombus: $\\frac{1}{2} d_1 d_2$ and side $a = \\sqrt{(d_1/2)^2 + (d_2/2)^2}$.',
-        'Area of circular ring: $\\pi(R^2 - r^2) = \\pi(R - r)(R + r)$.',
-        'Perimeter of semi-circle: $\\pi r + 2r = r(\\pi + 2)$.'
+        'Circle: Circumference $C = 2\\pi r$, Area $A = \\pi r^2$; Semi-circle perimeter $= \\pi r + 2r = r(\\pi + 2)$.',
+        'Area of circular ring: $\\pi(R^2 - r^2) = \\pi(R - r)(R + r)$.'
       ],
       formulas: [
-        { title: 'Herons Formula', latex: 'A = \\sqrt{s(s-a)(s-b)(s-c)}', description: '$s = (a+b+c)/2$.' },
-        { title: 'Area of Trapezium', latex: 'A = \\frac{1}{2}(a+b)h', description: '$a, b$ parallel sides, $h$ distance between them.' },
-        { title: 'Circular Ring Area', latex: 'A = \\pi(R^2 - r^2)', description: 'Area of border/path around circular lawn.' }
+        { title: "Heron's Triangle Area", latex: 'A = \\sqrt{s(s-a)(s-b)(s-c)}, \\quad s = \\frac{a+b+c}{2}', description: 'Also remember equilateral triangle area $= \\frac{\\sqrt{3}}{4}a^2$.' },
+        { title: 'Area of Trapezium & Rhombus', latex: 'A_{\\text{trap}} = \\frac{1}{2}(a+b)h, \\quad A_{\\text{rhomb}} = \\frac{1}{2} d_1 d_2', description: 'For rhombus side $a$: $a^2 = (d_1/2)^2 + (d_2/2)^2$.' },
+        { title: 'Circle & Semi-Circle', latex: 'C = 2\\pi r, \\quad A_{\\text{circle}} = \\pi r^2, \\quad P_{\\text{semi}} = \\pi r + 2r', description: 'Use $\\pi = 22/7$ unless directed otherwise.' },
+        { title: 'Circular Ring Area', latex: 'A = \\pi(R^2 - r^2) = \\pi(R - r)(R + r)', description: 'Area of annular path/track bounded by radii $R > r$.' }
       ],
       examTips: [
         'Use $\\pi = 22/7$ unless specified as $3.1416$.',
@@ -601,9 +625,10 @@ export const CHAPTER_METADATA: Record<number, Omit<Chapter, 'formulaSheet'> & { 
         'Unit conversions: $1\\text{ m}^3 = 1000\\text{ litres}$, $1\\text{ litre} = 1000\\text{ cm}^3$, $1\\text{ m}^3 = 10^6\\text{ cm}^3$.'
       ],
       formulas: [
-        { title: 'Cuboid Volume & TSA', latex: 'V = lbh, \\quad TSA = 2(lb+bh+hl)', description: 'Standard 3D cuboid measurements.' },
-        { title: 'Area of 4 Walls', latex: 'A = 2(l + b)h', description: 'Lateral surface area of room/tank.' },
-        { title: 'Longest Rod in Room', latex: 'd = \\sqrt{l^2 + b^2 + h^2}', description: 'Internal space diagonal.' }
+        { title: 'Cuboid Volume & Surface Area', latex: 'V = lbh, \\quad TSA = 2(lb+bh+hl)', description: 'Standard 3D cuboid; open top surface area $= 2(l+b)h + lb$.' },
+        { title: 'Cube Volume, TSA & Diagonal', latex: 'V = a^3, \\quad TSA = 6a^2, \\quad LSA = 4a^2, \\quad d = a\\sqrt{3}', description: 'Note area of square on diagonal $= d^2 = 3a^2$.' },
+        { title: 'Area of 4 Walls', latex: 'A = 2(l + b)h', description: 'Lateral surface area of room/rectangular hall.' },
+        { title: 'Longest Rod & Unit Capacity', latex: 'd = \\sqrt{l^2 + b^2 + h^2}, \\quad 1\\text{ m}^3 = 1000\\text{ L}', description: 'Also $1\\text{ litre} = 1000\\text{ cm}^3$; hollow/open box inner height $= h - t$.' }
       ],
       examTips: [
         'Double-check units: never multiply metres by centimetres without converting first.',
@@ -628,9 +653,10 @@ export const CHAPTER_METADATA: Record<number, Omit<Chapter, 'formulaSheet'> & { 
         'Complementary angles: $\\sin(90^\\circ - \\theta) = \\cos\\theta$, $\\tan(90^\\circ - \\theta) = \\cot\\theta$, $\\sec(90^\\circ - \\theta) = \\csc\\theta$.'
       ],
       formulas: [
-        { title: 'Pythagorean Trig Identity', latex: '\\sin^2\\theta + \\cos^2\\theta = 1', description: 'Yields $\\sin\\theta = \\sqrt{1 - \\cos^2\\theta}$.' },
-        { title: 'Secant-Tangent Identity', latex: '\\sec^2\\theta - \\tan^2\\theta = 1', description: 'Factorises to $(\\sec\\theta-\\tan\\theta)(\\sec\\theta+\\tan\\theta) = 1$.' },
-        { title: 'Complementary Angle Pair', latex: '\\sin(90^\\circ - \\theta) = \\cos\\theta', description: 'Angles summing to $90^\\circ$.' }
+        { title: 'Primary Trig Definitions & Reciprocals', latex: '\\sin\\theta = \\frac{p}{h},\\ \\cos\\theta = \\frac{b}{h},\\ \\tan\\theta = \\frac{p}{b} = \\frac{\\sin\\theta}{\\cos\\theta}', description: 'Reciprocals: $\\csc\\theta = \\frac{1}{\\sin\\theta}$, $\\sec\\theta = \\frac{1}{\\cos\\theta}$, $\\cot\\theta = \\frac{1}{\\tan\\theta}$.' },
+        { title: 'Standard Acute Values (30°, 45°, 60°)', latex: '\\sin 30^\\circ = \\frac{1}{2},\\ \\sin 45^\\circ = \\frac{1}{\\sqrt{2}},\\ \\sin 60^\\circ = \\frac{\\sqrt{3}}{2},\\ \\tan 30^\\circ = \\frac{1}{\\sqrt{3}},\\ \\tan 45^\\circ = 1,\\ \\tan 60^\\circ = \\sqrt{3}', description: 'And $\\cos(90^\\circ - \\theta) = \\sin\\theta$ gives $\\cos 30^\\circ = \\frac{\\sqrt{3}}{2}, \\cos 60^\\circ = \\frac{1}{2}$.' },
+        { title: 'Fundamental Pythagorean Identities', latex: '\\sin^2\\theta + \\cos^2\\theta = 1, \\quad 1 + \\tan^2\\theta = \\sec^2\\theta, \\quad 1 + \\cot^2\\theta = \\csc^2\\theta', description: 'Notice $(\\sec\\theta - \\tan\\theta)(\\sec\\theta + \\tan\\theta) = 1$.' },
+        { title: 'Complementary Angle Pairs', latex: '\\sin(90^\\circ - \\theta) = \\cos\\theta, \\quad \\tan(90^\\circ - \\theta) = \\cot\\theta, \\quad \\sec(90^\\circ - \\theta) = \\csc\\theta', description: 'Pairs of angles adding up to $90^\\circ$.' }
       ],
       examTips: [
         'Memorise values at $0^\\circ, 30^\\circ, 45^\\circ, 60^\\circ, 90^\\circ$ accurately: e.g. $\\sin 30^\\circ = 1/2, \\cos 30^\\circ = \\sqrt{3}/2, \\tan 45^\\circ = 1$.',
@@ -655,8 +681,9 @@ export const CHAPTER_METADATA: Record<number, Omit<Chapter, 'formulaSheet'> & { 
         'In a single right triangle: $\\tan\\theta = \\frac{\\text{Height}}{\\text{Distance}}$ is the most frequent relation used.'
       ],
       formulas: [
-        { title: 'Height and Distance Relation', latex: '\\tan\\theta = \\frac{h}{d}', description: 'Height $h$ over horizontal distance $d$.' },
-        { title: 'Ladder / Hypotenuse Relation', latex: '\\sin\\theta = \\frac{h}{L}, \\quad \\cos\\theta = \\frac{d}{L}', description: '$L$ = length of ladder/hypotenuse.' }
+        { title: 'Height and Distance Relation', latex: '\\tan\\theta = \\frac{h}{d}', description: 'Vertical height $h$ over horizontal distance $d$.' },
+        { title: 'Ladder / Hypotenuse Relation', latex: '\\sin\\theta = \\frac{h}{L}, \\quad \\cos\\theta = \\frac{d}{L}', description: '$L$ = length of ladder/hypotenuse; $\\angle\\text{elevation} = \\angle\\text{depression}$.' },
+        { title: 'Standard 30°-60°-90° & 45°-45°-90° Side Ratios', latex: '1 : \\sqrt{3} : 2 \\quad \\text{and} \\quad 1 : 1 : \\sqrt{2}', description: 'Quick mental check for side lengths in standard right triangles.' }
       ],
       examTips: [
         'Always draw a neat right triangle and mark the angle with respect to the horizontal.',
@@ -682,8 +709,9 @@ export const CHAPTER_METADATA: Record<number, Omit<Chapter, 'formulaSheet'> & { 
         'Equation of line with slope $m$ and y-intercept $c$: $y = mx + c$.'
       ],
       formulas: [
-        { title: 'Slope Formula', latex: 'm = \\frac{y_2 - y_1}{x_2 - x_1}', description: 'Gradient of straight line joining $(x_1, y_1)$ and $(x_2, y_2)$.' },
-        { title: 'Slope-Intercept Form', latex: 'y = mx + c', description: '$m$ is slope, $c$ is y-intercept.' }
+        { title: 'Slope (Gradient) Formula', latex: 'm = \\tan\\theta = \\frac{y_2 - y_1}{x_2 - x_1}', description: 'Equal slopes ($m_1 = m_2$) indicate parallel lines or collinear points.' },
+        { title: 'Slope-Intercept Form & Intercepts', latex: 'y = mx + c', description: '$m$ is slope, $c$ is Y-intercept; find X-intercept by setting $y = 0$.' },
+        { title: 'Horizontal & Vertical Lines', latex: 'y = k \\ (m = 0), \\quad x = k \\ (m \\text{ undefined})', description: '$y = k$ is parallel to X-axis; $x = k$ is parallel to Y-axis.' }
       ],
       examTips: [
         'Remember that slope of horizontal line is $0$ and slope of vertical line is undefined.',
@@ -708,8 +736,8 @@ export const CHAPTER_METADATA: Record<number, Omit<Chapter, 'formulaSheet'> & { 
         'Area of triangle bounded by line and axes: $\\text{Area} = \\frac{1}{2} \\times |x\\text{-intercept}| \\times |y\\text{-intercept}|$.'
       ],
       formulas: [
-        { title: 'Intersection Point', latex: '(x_0, y_0) = L_1 \\cap L_2', description: 'Coordinates of point where lines intersect.' },
-        { title: 'Triangle Area with Axes', latex: '\\text{Area} = \\frac{1}{2} \\times \\text{base} \\times \\text{height}', description: 'Using graph axis lengths.' }
+        { title: 'Intersection Point', latex: '(x_0, y_0) = L_1 \\cap L_2', description: 'Unique solution when $\\frac{a_1}{a_2} \\neq \\frac{b_1}{b_2}$ (no solution if parallel: $\\frac{a_1}{a_2} = \\frac{b_1}{b_2} \\neq \\frac{c_1}{c_2}$).' },
+        { title: 'Triangle Area with Axes', latex: '\\text{Area} = \\frac{1}{2} \\times |\\text{base}| \\times |\\text{height}|', description: 'Base along X-axis $= |x_2 - x_1|$ with height $|y_0|$ (or along Y-axis $= |y_2 - y_1|$ with height $|x_0|$).' }
       ],
       examTips: [
         'Always label axes $X, X\'$ and $Y, Y\'$ and state scale clearly (e.g. $1\\text{ cm} = 1\\text{ unit}$).',
@@ -735,8 +763,9 @@ export const CHAPTER_METADATA: Record<number, Omit<Chapter, 'formulaSheet'> & { 
         'Equidistant point $P(x, y)$ from $A$ and $B$: $PA = PB \\iff PA^2 = PB^2$.'
       ],
       formulas: [
-        { title: 'Distance Formula', latex: 'd = \\sqrt{(x_2 - x_1)^2 + (y_2 - y_1)^2}', description: 'Derived from Pythagoras theorem on the coordinate plane.' },
-        { title: 'Distance from Origin', latex: 'd = \\sqrt{x^2 + y^2}', description: 'Special case when $(x_1, y_1) = (0,0)$.' }
+        { title: 'Distance Formula', latex: 'd = \\sqrt{(x_2 - x_1)^2 + (y_2 - y_1)^2}', description: 'Square both sides ($PA^2 = PB^2$) when solving equidistant conditions.' },
+        { title: 'Distance from Origin & Collinearity', latex: 'OP = \\sqrt{x^2 + y^2}, \\quad AB + BC = AC', description: 'Three points $A, B, C$ are collinear if the two smaller distances sum to the largest.' },
+        { title: 'Shape Verification Conditions', latex: 'AB^2 + BC^2 = AC^2 \\ (\\text{right } \\triangle), \\quad \\text{all 4 sides equal} \\ (\\text{rhombus/square})', description: 'Compare diagonal lengths too: square & rectangle have equal diagonals; rhombus does not.' }
       ],
       examTips: [
         'When equating distances $PA = PB$, square both sides immediately ($PA^2 = PB^2$) to avoid clumsy square roots.',

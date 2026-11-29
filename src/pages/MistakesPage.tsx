@@ -527,9 +527,23 @@ export const MistakesPage: React.FC<MistakesPageProps> = ({ onBack, onSelectChap
                           ICSE Step-by-Step Worked Solution
                         </span>
                         <span className="text-xs font-mono font-bold text-emerald-700">
-                          Final: <MathText text={q.solution.finalAnswer} />
+                          Final: <MathText text={q.solution.finalAnswer} inline />
                         </span>
                       </div>
+                      {q.solution.diagramImageUrls && q.solution.diagramImageUrls.length > 0 && (
+                        <div className="space-y-2 pt-1">
+                          {q.solution.diagramImageUrls.map((imgUrl, dIdx) => (
+                            <div key={dIdx} className="p-2 bg-white rounded-xl border border-slate-200 flex justify-center">
+                              <img
+                                src={imgUrl}
+                                alt={`Solution diagram ${dIdx + 1}`}
+                                className="max-h-60 w-auto object-contain rounded-lg"
+                                loading="lazy"
+                              />
+                            </div>
+                          ))}
+                        </div>
+                      )}
                       <div className="space-y-1.5 pt-1">
                         {q.solution.steps.map((st, sIdx) => (
                           <div
