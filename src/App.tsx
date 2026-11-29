@@ -1,5 +1,4 @@
 import React, { useState, useEffect } from 'react';
-import { SpeedInsights } from '@vercel/speed-insights/react';
 import { HomePage } from './pages/HomePage';
 import { PracticePage } from './pages/PracticePage';
 import { MistakesPage } from './pages/MistakesPage';
@@ -75,12 +74,7 @@ export const App: React.FC = () => {
 
   // If on main domain, render Subjects Directory Hub
   if (subdomain === 'main') {
-    return (
-      <>
-        <SubjectsHubPage />
-        <SpeedInsights />
-      </>
-    );
+    return <SubjectsHubPage />;
   }
 
   // If on 'maths' subdomain (e.g. maths.suretysprint.com or maths.localhost or ?sub=maths)
@@ -247,7 +241,6 @@ export const App: React.FC = () => {
           </p>
         </div>
       </footer>
-      <SpeedInsights />
     </div>
   );
 };
