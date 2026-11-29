@@ -1,6 +1,7 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import confetti from 'canvas-confetti';
 import { getChapterModule, getAllChapters } from '../data/chapters';
+import { loadPracticeQuestions } from '../data/selina';
 import { evaluateAnswer } from '../engine/evaluator';
 import { Storage } from '../engine/storage';
 import { Question, Difficulty, UserAttempt } from '../types/curriculum';
@@ -38,16 +39,22 @@ export const PracticePage: React.FC<PracticePageProps> = ({
   const chapterModule = getChapterModule(chapterId);
   const { chapter, curatedQuestions, generator } = chapterModule;
 
+  // Textbook practice bank (strictly Practice Mode only)
+  const [practiceBank, setPracticeBank] = useState<Question[]>([]);
+  const [isLoadingBank, setIsLoadingBank] = useState<boolean>(true);
+
   // Filters
+  const [selectedExercise, setSelectedExercise] = useState<string>('All');
   const [selectedDifficulty, setSelectedDifficulty] = useState<Difficulty | 'All'>('All');
   const [questionList, setQuestionList] = useState<Question[]>(curatedQuestions);
   const [currentIdx, setCurrentIdx] = useState<number>(0);
 
   // Active question state
-  const currentQuestion = questionList[currentIdx] ?? curatedQuestions[0];
+  const currentQuestion = questionList[currentIdx] ?? practiceBank[0] ?? curatedQuestions[0];
   const [userAnswer, setUserAnswer] = useState<string>('');
   const [subPartAnswers, setSubPartAnswers] = useState<Record<string, string>>({});
   const [selectedOptionId, setSelectedOptionId] = useState<string | null>(null);
+  const [answerKeyRevealed, setAnswerKeyRevealed] = useState<boolean>(false);
 
   // Evaluation state
   const [isChecked, setIsChecked] = useState<boolean>(false);
@@ -66,30 +73,74 @@ export const PracticePage: React.FC<PracticePageProps> = ({
   const [workingNote, setWorkingNote] = useState<string>('');
 
   // Reset inputs when question changes
-  const resetQuestionState = useCallback((q: Question) => {
+  const resetQuestionState = useCallback((q?: Question) => {
     setUserAnswer('');
     setSubPartAnswers({});
     setSelectedOptionId(null);
+    setAnswerKeyRevealed(false);
     setIsChecked(false);
     setIsCorrect(false);
     setSubPartResults({});
     setHintsRevealed(0);
     setSolutionRevealed(false);
     setStartTime(Date.now());
-    setWorkingNote(Storage.getWorkingNote(q.id));
+    setWorkingNote(q ? Storage.getWorkingNote(q.id) : '');
   }, []);
+
+  // Load Selina textbook practice bank for active chapter
+  useEffect(() => {
+    let cancelled = false;
+    setIsLoadingBank(true);
+    setSelectedExercise('All');
+    setSelectedDifficulty('All');
+    loadPracticeQuestions(chapterId)
+      .then((qs) => {
+        if (!cancelled) {
+          setPracticeBank(qs);
+          setIsLoadingBank(false);
+        }
+      })
+      .catch(() => {
+        if (!cancelled) {
+          setPracticeBank(curatedQuestions);
+          setIsLoadingBank(false);
+        }
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [chapterId, curatedQuestions]);
+
+  const exerciseNames = useMemo(() => {
+    const seen = new Set<string>();
+    const names: string[] = [];
+    for (const q of practiceBank) {
+      if (q.exerciseName && !seen.has(q.exerciseName)) {
+        seen.add(q.exerciseName);
+        names.push(q.exerciseName);
+      }
+    }
+    return names;
+  }, [practiceBank]);
 
   // Filter effect
   useEffect(() => {
-    let list = curatedQuestions;
-    if (selectedDifficulty !== 'All') {
-      list = curatedQuestions.filter((q) => q.difficulty === selectedDifficulty);
-      if (list.length === 0) list = curatedQuestions; // fallback
+    const base = practiceBank.length > 0 ? practiceBank : curatedQuestions;
+    let list = base;
+    if (selectedExercise !== 'All') {
+      list = list.filter((q) => q.exerciseName === selectedExercise);
     }
+    if (selectedDifficulty !== 'All') {
+      const diffFiltered = list.filter((q) => q.difficulty === selectedDifficulty);
+      if (diffFiltered.length > 0) {
+        list = diffFiltered;
+      }
+    }
+    if (list.length === 0) list = base;
     setQuestionList(list);
     setCurrentIdx(0);
     resetQuestionState(list[0]);
-  }, [curatedQuestions, selectedDifficulty, resetQuestionState]);
+  }, [practiceBank, curatedQuestions, selectedExercise, selectedDifficulty, resetQuestionState]);
 
   // Load new generated question
   const handleGenerateFresh = () => {
@@ -205,6 +256,29 @@ export const PracticePage: React.FC<PracticePageProps> = ({
     Storage.recordAttempt(attempt, currentQuestion);
   };
 
+  const handleNotebookSelfCheck = (solved: boolean) => {
+    const now = Date.now();
+    const timeSpentSeconds = Math.max(1, Math.round((now - startTime) / 1000));
+    setIsChecked(true);
+    setIsCorrect(solved);
+
+    if (solved) {
+      confetti({ particleCount: 45, spread: 55, origin: { y: 0.7 } });
+    }
+
+    const attempt: UserAttempt = {
+      questionId: currentQuestion.id,
+      chapterId: currentQuestion.chapterId,
+      timestamp: now,
+      isCorrect: solved,
+      userAnswer: solved ? 'notebook_self_verified' : 'notebook_needs_retry',
+      hintsRevealed,
+      solutionRevealed: answerKeyRevealed,
+      timeSpentSeconds,
+    };
+    Storage.recordAttempt(attempt, currentQuestion);
+  };
+
   const handleWorkingNoteChange = (text: string) => {
     setWorkingNote(text);
     Storage.saveWorkingNote(currentQuestion.id, text);
@@ -257,10 +331,47 @@ export const PracticePage: React.FC<PracticePageProps> = ({
         </div>
       </div>
 
+      {/* Exercise Selector Bar (Selina Textbook Exercises — Practice Mode Only) */}
+      {exerciseNames.length > 0 && (
+        <div className="flex flex-wrap items-center gap-1.5 bg-white p-2.5 rounded-2xl border border-slate-200 shadow-2xs">
+          <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 px-2">
+            Textbook Exercise:
+          </span>
+          <button
+            type="button"
+            onClick={() => setSelectedExercise('All')}
+            className={`px-2.5 py-1 text-xs font-bold rounded-lg transition-colors ${
+              selectedExercise === 'All'
+                ? 'bg-blue-600 text-white shadow-2xs'
+                : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+            }`}
+          >
+            All ({practiceBank.length})
+          </button>
+          {exerciseNames.map((ex) => {
+            const count = practiceBank.filter((q) => q.exerciseName === ex).length;
+            return (
+              <button
+                key={ex}
+                type="button"
+                onClick={() => setSelectedExercise(ex)}
+                className={`px-2.5 py-1 text-xs font-semibold rounded-lg transition-colors ${
+                  selectedExercise === ex
+                    ? 'bg-blue-600 text-white shadow-2xs'
+                    : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+                }`}
+              >
+                {ex} ({count})
+              </button>
+            );
+          })}
+        </div>
+      )}
+
       {/* Filter and Mode Bar */}
       <div className="flex flex-wrap items-center justify-between gap-2.5 bg-slate-100/90 p-2 rounded-2xl border border-slate-200/80">
         {/* Difficulty Pill Filter */}
-        <div className="flex items-center gap-1">
+        <div className="flex flex-wrap items-center gap-1">
           <Filter className="w-3.5 h-3.5 text-slate-400 ml-2 mr-1 hidden sm:inline" />
           {(['All', 'Easy', 'Standard', 'Exam'] as const).map((diff) => (
             <button
@@ -276,6 +387,26 @@ export const PracticePage: React.FC<PracticePageProps> = ({
               {diff}
             </button>
           ))}
+
+          {/* Quick Question Jumper */}
+          {questionList.length > 1 && (
+            <select
+              value={currentIdx}
+              onChange={(e) => {
+                const idx = Number(e.target.value);
+                setCurrentIdx(idx);
+                resetQuestionState(questionList[idx]);
+              }}
+              aria-label="Jump to question"
+              className="ml-2 text-xs bg-white border border-slate-200 rounded-lg px-2 py-1 text-slate-700 font-semibold focus:outline-hidden focus:border-blue-500 max-w-[200px]"
+            >
+              {questionList.map((q, idx) => (
+                <option key={q.id} value={idx}>
+                  Q{idx + 1}: {q.questionNumberLabel || q.title || q.id}
+                </option>
+              ))}
+            </select>
+          )}
         </div>
 
         {/* Action Buttons: Scratchpad, Notes, Fresh Question */}
@@ -325,10 +456,15 @@ export const PracticePage: React.FC<PracticePageProps> = ({
           <div className="bg-white rounded-3xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-5">
             {/* Question Header Badges */}
             <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100">
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2">
                 <span className="text-xs font-mono font-bold text-slate-500 bg-slate-100 px-2 py-0.5 rounded-md">
                   Q {currentIdx + 1} of {questionList.length}
                 </span>
+                {currentQuestion.exerciseName && (
+                  <span className="text-xs font-bold text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded-md border border-indigo-200/60">
+                    {currentQuestion.exerciseName}{currentQuestion.questionNumberLabel ? ` • ${currentQuestion.questionNumberLabel}` : ''}
+                  </span>
+                )}
                 <span className="text-xs font-bold text-blue-700 bg-blue-50 px-2 py-0.5 rounded-md border border-blue-200/60">
                   {currentQuestion.marks} {currentQuestion.marks === 1 ? 'Mark' : 'Marks'}
                 </span>
@@ -347,6 +483,9 @@ export const PracticePage: React.FC<PracticePageProps> = ({
                   <span className="text-[10px] font-bold text-purple-700 bg-purple-50 px-2 py-0.5 rounded-full border border-purple-200">
                     Generated
                   </span>
+                )}
+                {isLoadingBank && (
+                  <span className="text-[10px] font-semibold text-slate-400">Loading exercises...</span>
                 )}
               </div>
 
@@ -375,13 +514,22 @@ export const PracticePage: React.FC<PracticePageProps> = ({
               <MathText text={currentQuestion.prompt} />
             </div>
 
-            {/* Diagram (if applicable) */}
-            {currentQuestion.diagramSvgId && (
-              <div className="py-2 flex justify-center bg-slate-50/50 rounded-2xl border border-slate-100">
-                <DiagramRenderer
-                  svgId={currentQuestion.diagramSvgId}
-                  data={currentQuestion.diagramData}
-                />
+            {/* Diagram (SVG or offline bundled textbook figure) */}
+            {(currentQuestion.diagramSvgId || currentQuestion.diagramImageUrl) && (
+              <div className="py-3 px-4 flex justify-center bg-slate-50/70 rounded-2xl border border-slate-200/70">
+                {currentQuestion.diagramSvgId ? (
+                  <DiagramRenderer
+                    svgId={currentQuestion.diagramSvgId}
+                    data={currentQuestion.diagramData}
+                  />
+                ) : (
+                  <img
+                    src={currentQuestion.diagramImageUrl}
+                    alt={currentQuestion.title || 'Question diagram'}
+                    className="max-h-72 w-auto object-contain rounded-lg"
+                    loading="lazy"
+                  />
+                )}
               </div>
             )}
 
@@ -497,7 +645,7 @@ export const PracticePage: React.FC<PracticePageProps> = ({
                             ) : (
                               <span className="text-rose-700 flex items-center gap-1">
                                 <XCircle className="w-4 h-4 text-rose-500" />
-                                Expected: {part.expectedAnswer}
+                                Expected: <MathText text={part.expectedAnswer.includes('\\') && !part.expectedAnswer.includes('$') ? `$${part.expectedAnswer}$` : part.expectedAnswer} inline />
                               </span>
                             )}
                           </div>
@@ -518,8 +666,79 @@ export const PracticePage: React.FC<PracticePageProps> = ({
                 />
               )}
 
+              {/* Type 5: Notebook / Construction / Derivation Self-Check */}
+              {currentQuestion.type === 'notebook' && (
+                <div className="p-4 bg-slate-50 border border-slate-200 rounded-2xl space-y-3">
+                  <div className="text-xs text-slate-600 leading-relaxed">
+                    Solve this textbook exercise step-by-step in your physical notebook or Scratchpad, then reveal the verified target outcome to self-check.
+                  </div>
+
+                  {!answerKeyRevealed ? (
+                    <button
+                      type="button"
+                      onClick={() => setAnswerKeyRevealed(true)}
+                      className="px-4 py-2 bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200 rounded-xl text-xs font-bold transition-colors"
+                    >
+                      Show Verification Key
+                    </button>
+                  ) : (
+                    <div className="p-3 bg-white border border-indigo-200 rounded-xl text-xs text-slate-800">
+                      <span className="font-bold text-indigo-700 block mb-1">Verification Key:</span>
+                      <MathText text={currentQuestion.answerKeyText || currentQuestion.solution.finalAnswer} />
+                    </div>
+                  )}
+
+                  {!isChecked ? (
+                    <div className="flex flex-wrap items-center gap-2 pt-1">
+                      <button
+                        type="button"
+                        onClick={() => handleNotebookSelfCheck(true)}
+                        className="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl shadow-xs transition-colors flex items-center gap-1.5"
+                      >
+                        <CheckCircle2 className="w-4 h-4" />
+                        <span>Solved Correctly</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleNotebookSelfCheck(false)}
+                        className="px-4 py-2 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold rounded-xl transition-colors"
+                      >
+                        Need More Practice (Add to Mistakes)
+                      </button>
+                    </div>
+                  ) : (
+                    <div className="flex flex-wrap items-center gap-3 pt-1">
+                      <div
+                        className={`px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-2 ${
+                          isCorrect
+                            ? 'bg-emerald-100 text-emerald-800 border border-emerald-300'
+                            : 'bg-amber-100 text-amber-900 border border-amber-300'
+                        }`}
+                      >
+                        {isCorrect ? (
+                          <>
+                            <CheckCircle2 className="w-4 h-4 text-emerald-600" />
+                            <span>Marked as Solved!</span>
+                          </>
+                        ) : (
+                          <span>Saved to Mistakes to Retry for later revision.</span>
+                        )}
+                      </div>
+                      <button
+                        type="button"
+                        onClick={handleNextQuestion}
+                        className="px-4 py-2 bg-slate-800 hover:bg-slate-900 text-white font-bold text-xs rounded-xl flex items-center gap-1.5"
+                      >
+                        <span>Next Question</span>
+                        <ArrowRight className="w-4 h-4" />
+                      </button>
+                    </div>
+                  )}
+                </div>
+              )}
+
               {/* Check Answer Button & Feedback */}
-              {currentQuestion.type !== 'proof' && (
+              {currentQuestion.type !== 'proof' && currentQuestion.type !== 'notebook' && (
                 <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
                   {!isChecked ? (
                     <button

@@ -26,7 +26,7 @@ function renderMathSegment(mathCode: string, displayMode: boolean, key: React.Ke
     return (
       <span
         key={key}
-        className="inline-block px-0.5 align-middle"
+        className="inline align-baseline"
         dangerouslySetInnerHTML={{ __html: html }}
       />
     );
@@ -35,7 +35,7 @@ function renderMathSegment(mathCode: string, displayMode: boolean, key: React.Ke
   }
 }
 
-function renderInlineContent(content: string, keyPrefix: string): React.ReactNode {
+function renderMathTokens(content: string, keyPrefix: string): React.ReactNode {
   if (!content) return null;
   const regex = /(\$\$[\s\S]*?\$\$|\$[^$\n]+?\$)/g;
   const tokens = content.split(regex);
@@ -49,6 +49,23 @@ function renderInlineContent(content: string, keyPrefix: string): React.ReactNod
       return renderMathSegment(token.slice(1, -1), false, key);
     }
     return formatSimpleMarkdown(token, key);
+  });
+}
+
+function renderInlineContent(content: string, keyPrefix: string): React.ReactNode {
+  if (!content) return null;
+  // Split **bold** segments at line level first so bold spanning inline $...$ KaTeX renders cleanly
+  const boldParts = content.split(/(\*\*[^*\n]+?\*\*)/g);
+  return boldParts.map((part, bIdx) => {
+    const bKey = `${keyPrefix}_b${bIdx}`;
+    if (part.startsWith('**') && part.endsWith('**') && part.length > 4) {
+      return (
+        <strong key={bKey} className="font-semibold text-slate-900">
+          {renderMathTokens(part.slice(2, -2), bKey)}
+        </strong>
+      );
+    }
+    return <React.Fragment key={bKey}>{renderMathTokens(part, bKey)}</React.Fragment>;
   });
 }
 

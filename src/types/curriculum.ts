@@ -8,7 +8,8 @@ export type QuestionType =
   | 'numerical'
   | 'expression'
   | 'multi_part'
-  | 'proof';
+  | 'proof'
+  | 'notebook';
 
 export interface MCQOption {
   id: string; // e.g. 'A', 'B', 'C', 'D'
@@ -61,8 +62,12 @@ export interface Question {
   difficulty: Difficulty;
   marks: number; // 1 to 4
   prompt: string; // KaTeX enabled markdown/text
+  exerciseName?: string; // e.g. 'Exercise 1(A)', 'Test Yourself'
+  questionNumberLabel?: string; // e.g. 'Q1(a)', 'Question 4'
   diagramSvgId?: string; // ID of inline SVG component to render
   diagramData?: Record<string, any>;
+  diagramImageUrl?: string; // Offline bundled local diagram path (e.g. '/diagrams/selina/...')
+  answerKeyText?: string; // Short mathematical verification key (never copyrighted prose)
   
   // Specific answer fields depending on type:
   mcqOptions?: MCQOption[];

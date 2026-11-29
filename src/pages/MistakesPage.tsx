@@ -272,9 +272,17 @@ export const MistakesPage: React.FC<MistakesPageProps> = ({ onBack, onSelectChap
                 </div>
 
                 {/* Inline Diagram if any */}
-                {q.diagramSvgId && (
+                {(q.diagramSvgId || q.diagramImageUrl) && (
                   <div className="py-2 flex justify-center bg-slate-50/50 rounded-2xl border border-slate-100">
-                    <DiagramRenderer svgId={q.diagramSvgId} data={q.diagramData} />
+                    {q.diagramSvgId ? (
+                      <DiagramRenderer svgId={q.diagramSvgId} data={q.diagramData} />
+                    ) : (
+                      <img
+                        src={q.diagramImageUrl}
+                        alt={q.title || 'Question diagram'}
+                        className="max-h-64 w-auto object-contain rounded-lg"
+                      />
+                    )}
                   </div>
                 )}
 
@@ -423,6 +431,36 @@ export const MistakesPage: React.FC<MistakesPageProps> = ({ onBack, onSelectChap
                           )}
                         </button>
                       </div>
+                    </div>
+                  ) : q.type === 'notebook' ? (
+                    <div className="flex flex-wrap items-center gap-2 pt-1">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          confetti({ particleCount: 50, spread: 60, origin: { y: 0.8 } });
+                          Storage.resolveMistake(item.id);
+                          Storage.resolveMistake(q.id);
+                          setRecentlyMasteredIds((prev) => new Set(prev).add(item.id));
+                          setFeedback((prev) => ({
+                            ...prev,
+                            [item.id]: { isCorrect: true, message: 'Solved and mastered on retry!' },
+                          }));
+                          loadMistakes();
+                        }}
+                        className="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-xl shadow-xs flex items-center gap-1.5"
+                      >
+                        <CheckCircle2 className="w-3.5 h-3.5" />
+                        <span>Mark Solved in Notebook</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => toggleSolution(item.id)}
+                        className="px-3.5 py-2 text-xs font-semibold text-slate-600 hover:text-slate-900 bg-slate-100 hover:bg-slate-200 rounded-xl transition-colors flex items-center gap-1"
+                      >
+                        <BookOpen className="w-3.5 h-3.5 text-slate-500" />
+                        <span>{isSolutionOpen ? 'Hide Verification Key' : 'View Verification Key'}</span>
+                        {isSolutionOpen ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
+                      </button>
                     </div>
                   ) : (
                     <div className="space-y-2">

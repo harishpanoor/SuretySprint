@@ -55,4 +55,37 @@ describe('User Reported Issue Verification: Units and Acceptance', () => {
     expect(evaluateAnswer('30°', '30').isCorrect).toBe(true);
     expect(evaluateAnswer('30 degrees', '30').isCorrect).toBe(true);
   });
+
+  it('handles Indian comma grouping, mixed LaTeX fractions, ratios, booleans, and strict algebra guards', () => {
+    // Indian lakh/crore comma formatting
+    expect(evaluateAnswer('1350000', '13,50,000 litres').isCorrect).toBe(true);
+    expect(evaluateAnswer('1,25,000', '125000').isCorrect).toBe(true);
+
+    // Mixed LaTeX fraction 4\dfrac{1}{3} == 13/3
+    expect(evaluateAnswer('13/3', '4\\dfrac{1}{3}').isCorrect).toBe(true);
+    expect(evaluateAnswer('4 1/3', '4\\dfrac{1}{3}').isCorrect).toBe(true);
+    expect(evaluateAnswer('4/3', '4\\dfrac{1}{3}').isCorrect).toBe(false);
+
+    // Ratios
+    expect(evaluateAnswer('3:5', '3 : 5').isCorrect).toBe(true);
+    expect(evaluateAnswer('6 : 10', '3 : 5').isCorrect).toBe(true);
+    expect(evaluateAnswer('5:3', '3 : 5').isCorrect).toBe(false);
+
+    // Boolean / classification words must never falsely match arbitrary words or swapped values
+    expect(evaluateAnswer('t', 'True').isCorrect).toBe(true);
+    expect(evaluateAnswer('f', 'False').isCorrect).toBe(true);
+    expect(evaluateAnswer('True', 'False').isCorrect).toBe(false);
+    expect(evaluateAnswer('blah', 'False').isCorrect).toBe(false);
+    expect(evaluateAnswer('Irrational', 'Rational').isCorrect).toBe(false);
+
+    // Algebraic variable equivalence with n and strict non-vacuous guard
+    expect(evaluateAnswer('n', 'n').isCorrect).toBe(true);
+    expect(evaluateAnswer('m', 'n').isCorrect).toBe(false);
+    expect(evaluateAnswer('2+sqrt(3)', '2').isCorrect).toBe(false);
+    expect(evaluateAnswer('2/3', '2').isCorrect).toBe(false);
+
+    // Ordered multi-variable equations
+    expect(evaluateAnswer('x = 2.5, y = 1', 'y = 1 and x = 2.5').isCorrect).toBe(true);
+    expect(evaluateAnswer('x = 1, y = 2.5', 'x = 2.5, y = 1').isCorrect).toBe(false);
+  });
 });

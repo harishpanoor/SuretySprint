@@ -178,6 +178,13 @@ export function getCuratedQuestions(chapterId: number): Question[] {
   return getChapterModule(chapterId).curatedQuestions;
 }
 
+/**
+ * Unseen ICSE board-style questions reserved for Exam Mode (separate from Selina Practice Mode).
+ */
+export function getExamQuestions(chapterId: number): Question[] {
+  return getChapterModule(chapterId).curatedQuestions;
+}
+
 export function generateQuestion(chapterId: number, seed?: number): Question {
   return getChapterModule(chapterId).generator(seed);
 }

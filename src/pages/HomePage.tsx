@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { UNITS } from '../data/syllabus';
 import { CHAPTER_MODULES } from '../data/chapters';
+import { SELINA_PRACTICE_COUNTS, TOTAL_SELINA_QUESTIONS } from '../data/selina';
 import { Storage } from '../engine/storage';
 import { ChapterProgress, Chapter } from '../types/curriculum';
 import { FormulaDrawer } from '../components/FormulaDrawer';
@@ -100,7 +101,7 @@ export const HomePage: React.FC<HomePageProps> = ({
             Master ICSE Class 9 Maths with Step-by-Step Precision
           </h1>
           <p className="text-sm sm:text-base text-blue-100/90 leading-relaxed">
-            Solve authentic board-style problems, use the 3-step Hint Ladder when stuck, write answers with the Quick Math Toolbar, and take full 80-mark mock tests offline.
+            Practice all {TOTAL_SELINA_QUESTIONS.toLocaleString()}+ Selina textbook exercises in Practice Mode, use the 3-step Hint Ladder when stuck, and test yourself with unseen ICSE exam questions in Exam Mode.
           </p>
 
           <div className="pt-2 flex flex-wrap gap-3">
@@ -244,7 +245,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                     const mod = CHAPTER_MODULES[chId];
                     const chapter = mod.chapter;
                     const prog = progressMap[chId] ?? { attemptedCount: 0, masteredCount: 0 };
-                    const curatedCount = mod.curatedQuestions.length;
+                    const practiceCount = SELINA_PRACTICE_COUNTS[chId] ?? mod.curatedQuestions.length;
 
                     return (
                       <div
@@ -276,14 +277,14 @@ export const HomePage: React.FC<HomePageProps> = ({
                                   width: `${Math.min(
                                     100,
                                     prog.attemptedCount > 0
-                                      ? (prog.masteredCount / curatedCount) * 100
+                                      ? (prog.masteredCount / practiceCount) * 100
                                       : 0
                                   )}%`,
                                 }}
                               />
                             </div>
                             <span className="text-[11px] text-slate-400 font-medium">
-                              {prog.masteredCount} mastered • {curatedCount} curated + generator
+                              {prog.masteredCount} mastered • {practiceCount} textbook Qs + generator
                             </span>
                           </div>
                         </div>
