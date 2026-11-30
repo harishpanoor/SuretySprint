@@ -20,6 +20,11 @@ describe('User Reported Issue Verification: Units and Acceptance', () => {
     expect(evaluateAnswer('54 cm^2', '54').isCorrect).toBe(true);
     expect(evaluateAnswer('54cm²', '54').isCorrect).toBe(true);
     expect(evaluateAnswer('54 cm²', '54').isCorrect).toBe(true);
+    expect(evaluateAnswer('54cm2', '54').isCorrect).toBe(true);
+    expect(evaluateAnswer('54 cm2', '54').isCorrect).toBe(true);
+    expect(evaluateAnswer('54cm2', '54 cm2').isCorrect).toBe(true);
+    expect(evaluateAnswer('54cm2', '54 cm²').isCorrect).toBe(true);
+    expect(evaluateAnswer('54', '54 cm2').isCorrect).toBe(true);
 
     // Screenshot 4: Ch 15 Standard, rectangle base 10 cm, breadth 6 cm -> 60 cm^2
     expect(evaluateAnswer('60cm^2', '60').isCorrect).toBe(true);
@@ -50,6 +55,9 @@ describe('User Reported Issue Verification: Units and Acceptance', () => {
     expect(evaluateAnswer('20 m', '20').isCorrect).toBe(true);
     expect(evaluateAnswer('100m^3', '100').isCorrect).toBe(true);
     expect(evaluateAnswer('100 m³', '100').isCorrect).toBe(true);
+    expect(evaluateAnswer('100m3', '100').isCorrect).toBe(true);
+    expect(evaluateAnswer('100cm3', '100 cm³').isCorrect).toBe(true);
+    expect(evaluateAnswer('25m2', '25 m²').isCorrect).toBe(true);
     expect(evaluateAnswer('₹ 5000', '5000').isCorrect).toBe(true);
     expect(evaluateAnswer('5000 Rs', '5000').isCorrect).toBe(true);
     expect(evaluateAnswer('30°', '30').isCorrect).toBe(true);

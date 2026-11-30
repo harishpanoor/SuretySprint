@@ -137,9 +137,9 @@ export function normalizeMathString(str: string): string {
   // Remove leading variable names or phrases like "x = ", "CI = ", "A = ", "Area = ", "Area of triangle = ", "ans = "
   s = s.replace(/^(?:area\s*(?:of\s*(?:triangle|parallelogram|polygon|quadrilateral|circle|\w+))?|volume|perimeter|circumference|ans|answer|ci|si|principal|p|r|n|t|x|y|z)\s*=\s*/gi, '');
 
-  // Units attached to numbers (with or without space), e.g. "42cm^2", "42 cm^2", "42sq.cm", "10cm", "15m"
-  s = s.replace(/(?<=\d|\))\s*(?:sq\.?\s*cm|cm\^2|sq\.?\s*m|m\^2|sq\.?\s*mm|mm\^2|sq\.?\s*km|km\^2|sq\.?\s*units?|units\^2)\b/gi, '');
-  s = s.replace(/(?<=\d|\))\s*(?:cu\.?\s*cm|cm\^3|cubic\s*cm|cu\.?\s*m|m\^3|cubic\s*m|litres?|liters?)\b/gi, '');
+  // Units attached to numbers (with or without space), e.g. "42cm^2", "42 cm^2", "42cm2", "42 cm2", "42sq.cm", "10cm", "15m"
+  s = s.replace(/(?<=\d|\))\s*(?:sq\.?\s*cm|cm\s*\^?\s*2|sq\.?\s*m|m\s*\^?\s*2|sq\.?\s*mm|mm\s*\^?\s*2|sq\.?\s*km|km\s*\^?\s*2|sq\.?\s*units?|units?\s*\^?\s*2)\b/gi, '');
+  s = s.replace(/(?<=\d|\))\s*(?:cu\.?\s*cm|cm\s*\^?\s*3|cubic\s*cm|cu\.?\s*m|m\s*\^?\s*3|cubic\s*m|cu\.?\s*mm|mm\s*\^?\s*3|units?\s*\^?\s*3|litres?|liters?)\b/gi, '');
   s = s.replace(/(?<=\d|\))\s*(?:km\/h|km\/hr|kmph|m\/s|degrees?|deg|years?|yrs?\.?|yr\.?|months?|days?|hours?|hrs?\.?|mins?|minutes?|seconds?|secs?)\b/gi, '');
   s = s.replace(/(?<=\d|\))\s*(?:cm|mm|km|units?|rupees?|paise)\b/gi, '');
   // Standalone 'm' (meters) attached to digits or followed by space/end:
