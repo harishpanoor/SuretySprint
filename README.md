@@ -82,21 +82,22 @@ SuretySprint divides subjects into dedicated, focused subdomains for clean subje
 
 ## 🛠️ Tech Stack
 
-- **Framework**: React 18 + TypeScript (`strict: true`)
+- **Framework**: React 19 + TypeScript (`strict: true`)
 - **Build Tool**: Vite + Tailwind CSS
 - **Math Typesetting**: KaTeX (bundled fonts for complete offline rendering)
 - **Math Evaluation**: Math.js + Custom Equivalence Evaluator
 - **Icons & Diagrams**: Lucide React + Inline SVG Components
 - **Persistence**: Type-safe browser `localStorage`
 - **PWA Support**: `vite-plugin-pwa` with Workbox offline precaching
-- **Testing**: Vitest (127 automated tests verifying generators, evaluator, and storage)
+- **Analytics**: Vercel Web Analytics & Speed Insights
+- **Testing**: Vitest (171 automated tests verifying generators, Selina bank, exam bank, evaluator, and storage)
 
 ---
 
 ## 💻 Getting Started
 
 ### Prerequisites
-- Node.js (v18 or higher recommended)
+- Node.js (v22 or higher recommended)
 - npm, pnpm, or yarn
 
 ### Installation

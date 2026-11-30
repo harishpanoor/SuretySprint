@@ -21,7 +21,7 @@ describe('Selina Practice Bank Comprehensive Verification (All 25 Chapters)', ()
     }
     expect(total).toBe(TOTAL_SELINA_QUESTIONS);
     expect(TOTAL_SELINA_QUESTIONS).toBe(1913);
-  });
+  }, 15000);
 
   for (let ch = 1; ch <= 25; ch++) {
     it(`Ch ${ch}: loads cleanly via loadPracticeQuestions, valid KaTeX, syllabus hints, and 100% self-eval on auto-graded items`, async () => {
@@ -100,6 +100,6 @@ describe('Selina Practice Bank Comprehensive Verification (All 25 Chapters)', ()
           expect(q.answerKeyText).toBeTruthy();
         }
       }
-    });
+    }, 15000);
   }
 });

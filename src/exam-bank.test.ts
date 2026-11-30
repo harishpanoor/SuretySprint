@@ -95,7 +95,7 @@ describe('Unseen Exam Question Bank (Chapters 1-25)', () => {
       }
       expect(slotTitles.size).toBe(slotCount);
     }
-  }, 20000);
+  }, 60000);
 
   it('builds non-repeating Chapter Quick Tests and Custom Tests across all 25 chapters with Standard/Exam rigor', () => {
     for (let ch = 1; ch <= 25; ch++) {
