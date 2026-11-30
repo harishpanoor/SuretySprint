@@ -24,6 +24,10 @@ describe('User Reported Issue Verification: Units and Acceptance', () => {
     expect(evaluateAnswer('54 cm2', '54').isCorrect).toBe(true);
     expect(evaluateAnswer('54cm2', '54 cm2').isCorrect).toBe(true);
     expect(evaluateAnswer('54cm2', '54 cm²').isCorrect).toBe(true);
+    expect(evaluateAnswer('54cm^2', '54 cm²').isCorrect).toBe(true);
+    expect(evaluateAnswer('54cm^{2}', '54 cm²').isCorrect).toBe(true);
+    expect(evaluateAnswer('54 cm^{2}', '54 cm²').isCorrect).toBe(true);
+    expect(evaluateAnswer('54\\,\\text{cm}^2', '54').isCorrect).toBe(true);
     expect(evaluateAnswer('54', '54 cm2').isCorrect).toBe(true);
 
     // Screenshot 4: Ch 15 Standard, rectangle base 10 cm, breadth 6 cm -> 60 cm^2

@@ -126,10 +126,11 @@ export function normalizeMathString(str: string): string {
   s = s.replace(/₹|Rs\.?|INR/gi, '');
   s = s.replace(/[°%]/g, '');
 
-  // Normalize display LaTeX macros (\dfrac, \tfrac -> \frac, \Big/\big size hints, \text{...})
+  // Normalize display LaTeX macros (\dfrac, \tfrac -> \frac, \Big/\big size hints, \text{...}, LaTeX thin spaces \,)
   s = s.replace(/\\(?:d|t)frac/g, '\\frac');
   s = s.replace(/\\(?:Bigg?|bigg?)[lrm]?/g, '');
   s = s.replace(/\\text\s*\{([^{}]*)\}/g, '$1');
+  s = s.replace(/\\[,;:!]/g, ' ');
 
   // Mixed LaTeX fractions BEFORE replaceLatexFractions: e.g. 4\frac{1}{3} -> (4 + (1)/(3))
   s = s.replace(/(\d+)\s*\\frac\s*\{(\d+)\}\s*\{(\d+)\}/g, '($1 + ($2)/($3))');
@@ -137,9 +138,9 @@ export function normalizeMathString(str: string): string {
   // Remove leading variable names or phrases like "x = ", "CI = ", "A = ", "Area = ", "Area of triangle = ", "ans = "
   s = s.replace(/^(?:area\s*(?:of\s*(?:triangle|parallelogram|polygon|quadrilateral|circle|\w+))?|volume|perimeter|circumference|ans|answer|ci|si|principal|p|r|n|t|x|y|z)\s*=\s*/gi, '');
 
-  // Units attached to numbers (with or without space), e.g. "42cm^2", "42 cm^2", "42cm2", "42 cm2", "42sq.cm", "10cm", "15m"
-  s = s.replace(/(?<=\d|\))\s*(?:sq\.?\s*cm|cm\s*\^?\s*2|sq\.?\s*m|m\s*\^?\s*2|sq\.?\s*mm|mm\s*\^?\s*2|sq\.?\s*km|km\s*\^?\s*2|sq\.?\s*units?|units?\s*\^?\s*2)\b/gi, '');
-  s = s.replace(/(?<=\d|\))\s*(?:cu\.?\s*cm|cm\s*\^?\s*3|cubic\s*cm|cu\.?\s*m|m\s*\^?\s*3|cubic\s*m|cu\.?\s*mm|mm\s*\^?\s*3|units?\s*\^?\s*3|litres?|liters?)\b/gi, '');
+  // Units attached to numbers (with or without space), e.g. "42cm^2", "42 cm^2", "42cm^{2}", "42cm2", "42 cm2", "42sq.cm", "10cm", "15m"
+  s = s.replace(/(?<=\d|\))\s*(?:sq\.?\s*cm|cm\s*\^?\s*(?:2|\{2\})|sq\.?\s*m|m\s*\^?\s*(?:2|\{2\})|sq\.?\s*mm|mm\s*\^?\s*(?:2|\{2\})|sq\.?\s*km|km\s*\^?\s*(?:2|\{2\})|sq\.?\s*units?|units?\s*\^?\s*(?:2|\{2\}))(?=\b|\s|$|[,.;)])/gi, '');
+  s = s.replace(/(?<=\d|\))\s*(?:cu\.?\s*cm|cm\s*\^?\s*(?:3|\{3\})|cubic\s*cm|cu\.?\s*m|m\s*\^?\s*(?:3|\{3\})|cubic\s*m|cu\.?\s*mm|mm\s*\^?\s*(?:3|\{3\})|units?\s*\^?\s*(?:3|\{3\})|litres?|liters?)(?=\b|\s|$|[,.;)])/gi, '');
   s = s.replace(/(?<=\d|\))\s*(?:km\/h|km\/hr|kmph|m\/s|degrees?|deg|years?|yrs?\.?|yr\.?|months?|days?|hours?|hrs?\.?|mins?|minutes?|seconds?|secs?)\b/gi, '');
   s = s.replace(/(?<=\d|\))\s*(?:cm|mm|km|units?|rupees?|paise)\b/gi, '');
   // Standalone 'm' (meters) attached to digits or followed by space/end:
